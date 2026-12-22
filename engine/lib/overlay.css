@@ -1,0 +1,36 @@
+/* overlay.css: captions, title cards, end card. Driven only by Overlay.update(t): no CSS animation clocks, so seek(t) is deterministic. */
+@font-face{font-family:"Bagel Fat One";src:url("../../assets/fonts/bagel-fat-one-latin.woff2") format("woff2");font-weight:400}
+@font-face{font-family:"Bricolage Grotesque";src:url("../../assets/fonts/bricolage-grotesque-latin.woff2") format("woff2");font-weight:200 800}
+@font-face{font-family:"Outfit";src:url("../../assets/fonts/outfit-latin.woff2") format("woff2");font-weight:100 900}
+@font-face{font-family:"Funnel Display";src:url("../../assets/fonts/funnel-display-latin.woff2") format("woff2");font-weight:300 800}
+@font-face{font-family:"Noto Kufi Arabic";src:url("../../assets/fonts/noto-kufi-arabic-arabic.woff2") format("woff2");font-weight:100 900}
+@font-face{font-family:"JetBrains Mono";src:url("../../assets/fonts/jetbrains-mono-latin.woff2") format("woff2");font-weight:100 800}
+:root{--forest-deep:#143528;--forest:#1E4D3B;--amber:#E8A33D;--bone:#F6F7F4;--ink:#14201B;--cream:#F4EFE4;--u:1px}
+#ov{position:absolute;inset:0;pointer-events:none;overflow:hidden;font-family:"Funnel Display","Bricolage Grotesque",Outfit,"Noto Kufi Arabic",sans-serif}
+.ov-cap{position:absolute;left:6%;right:6%;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:calc(.16*var(--fs)) calc(.28*var(--fs));text-align:center;line-height:1.08;font-size:var(--fs);will-change:transform}
+.ov-cap[dir=rtl]{font-family:"Noto Kufi Arabic","Funnel Display",sans-serif;line-height:1.35}
+.ov-w{display:inline-block;font-weight:800;letter-spacing:-.01em;color:#fff;-webkit-text-stroke:calc(var(--fs)*.11) var(--ink);paint-order:stroke fill;text-shadow:0 calc(var(--fs)*.07) 0 var(--ink)}
+/* pop: words appear as spoken, the live one is amber and larger */
+.s-pop .ov-w{font-family:"Bagel Fat One","Funnel Display",sans-serif;font-weight:400;text-transform:uppercase;opacity:0}
+.s-pop .ov-w.on{opacity:1}.s-pop .ov-w.cur{color:var(--amber)}
+/* marker: whole phrase visible, the live word sits on an amber marker stripe (the landing headline look) */
+.s-marker .ov-w{font-family:"Funnel Display","Bricolage Grotesque",sans-serif;font-weight:800;padding:0 .12em;position:relative;-webkit-text-stroke:calc(var(--fs)*.08) var(--ink)}
+.s-marker .ov-w.cur{background:var(--amber);color:var(--ink);-webkit-text-stroke:0;text-shadow:none;border-radius:.12em;box-shadow:0 calc(var(--fs)*.06) 0 var(--ink)}
+.s-marker .ov-w.past{opacity:.92}
+/* karaoke: dim line that fills with colour word by word */
+.s-karaoke .ov-w{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;color:rgba(255,255,255,.55);-webkit-text-stroke:calc(var(--fs)*.09) var(--ink)}
+.s-karaoke .ov-w.past,.s-karaoke .ov-w.cur{color:#fff}.s-karaoke .ov-w.cur{color:var(--amber)}
+/* clean: plain subtitles for long-form 16:9 */
+.s-clean .ov-w{font-family:Outfit,"Noto Kufi Arabic",sans-serif;font-weight:600;-webkit-text-stroke:0;text-shadow:0 2px 0 var(--ink),0 0 calc(var(--fs)*.3) rgba(0,0,0,.6)}
+.s-clean .ov-w.cur{color:#fff}
+/* title / end cards: sticker boxes in the Tawelti look */
+.ov-card{position:absolute;left:50%;top:var(--cy,42%);transform:translate(-50%,-50%);text-align:center;max-width:86%}
+.ov-card .k{font-family:"JetBrains Mono",monospace;font-size:calc(var(--u)*30);letter-spacing:.18em;text-transform:uppercase;color:var(--forest);background:var(--cream);border:3px solid var(--ink);border-radius:99px;display:inline-block;padding:.35em .9em;margin-bottom:calc(var(--u)*26)}
+.ov-card .h{font-family:"Bagel Fat One","Funnel Display",sans-serif;font-size:var(--hs);line-height:1.02;color:var(--cream);-webkit-text-stroke:calc(var(--hs)*.07) var(--ink);paint-order:stroke fill;text-shadow:0 calc(var(--hs)*.06) 0 var(--ink)}
+.ov-card .h em{font-style:normal;color:var(--amber)}
+.ov-card .s{font-family:Outfit,sans-serif;font-weight:600;font-size:calc(var(--u)*40);color:var(--ink);background:var(--amber);border:3px solid var(--ink);border-radius:calc(var(--u)*18);display:inline-block;padding:.35em .9em;margin-top:calc(var(--u)*30);box-shadow:0 calc(var(--u)*8) 0 var(--ink)}
+.ov-card[dir=rtl] .h,.ov-card[dir=rtl] .s,.ov-card[dir=rtl] .k{font-family:"Noto Kufi Arabic",sans-serif}
+.ov-vignette{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 58%,rgba(0,0,0,.28) 100%)}
+.ov-fade{position:absolute;inset:0;background:#000}
+.ov-bar{position:absolute;left:0;bottom:0;height:calc(var(--u)*8);background:var(--amber)}
+.ov-handle{position:absolute;font-family:"JetBrains Mono",monospace;font-size:calc(var(--u)*26);letter-spacing:.08em;color:#fff;background:rgba(20,32,27,.72);border-radius:99px;padding:.3em .85em}

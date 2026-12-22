@@ -1,0 +1,104 @@
+# Faceless Story Studio
+
+A [Claude Code](https://claude.com/claude-code) skill that turns a story idea into a narrated, captioned, animated video for a faceless YouTube channel. One script file renders **both 9:16 (Shorts) and 16:9 (long form)**.
+
+The look is a small voxel 3D diorama with a scripted camera and sticker-style captions. Everything runs on your own computer with Node, Chrome and ffmpeg. The only optional paid part is the ElevenLabs voice, and nothing is sent to ElevenLabs unless you run it.
+
+<p align="center">
+  <img src="docs/preview-9x16.gif" alt="9:16 preview of the example story" height="420">
+  &nbsp;&nbsp;
+  <img src="docs/preview-16x9.gif" alt="16:9 preview of the example story" height="236">
+</p>
+<p align="center"><sub>First 14 seconds of <code>examples/the-last-bean</code>, rendered by this repo (local draft voice, so the GIFs are silent). Full MP4s: see the <a href="../../releases">Releases</a>.</sub></p>
+
+## What you get
+
+- **A voxel world engine** with six sets (below), 16 character looks, 21 hand props and 8 emote icons. Fully deterministic: the same script always draws the same frame.
+- **Voice-over** from ElevenLabs (with exact word timings for the captions), a free Windows draft voice, your own recorded takes, or silence while you block the story out.
+- **Four caption styles** (`marker`, `pop`, `karaoke`, `clean`) burned into the picture, right-to-left text supported, plus `.srt`/`.vtt` files for YouTube.
+- **Music and sound effects** synthesised in Node (no samples, nothing to license), ducked under the voice and normalised to -14 LUFS.
+- **A checked export**: `assemble.mjs` verifies size, codec, pixel format and duration with ffprobe.
+- **A guided workflow** in `SKILL.md` that Claude follows step by step, with two approval gates (the story brief, and any ElevenLabs spend), plus 11 reference guides.
+
+![The six sets](docs/sets.png)
+
+## Install
+
+Needs **Node 22+**, **ffmpeg** (with ffprobe) and **Chrome or Chromium**. About 1 GB of free disk for renders.
+
+```bash
+git clone https://github.com/Mjawadi2002/faceless-story-studio.git
+cd faceless-story-studio
+node scripts/doctor.mjs        # tells you exactly what is missing
+```
+
+To make it a Claude Code skill, either copy the folder into `~/.claude/skills/faceless-story-studio` (or a project's `.claude/skills/`), or run the installer:
+
+```bash
+# Windows
+powershell -ExecutionPolicy Bypass -File install.ps1
+# macOS / Linux
+sh install.sh
+```
+
+## Make a video
+
+With Claude Code, in any project:
+
+> Use the faceless-story-studio skill. Make a 40-second story about a barista who hides the last bean of a rare coffee for a regular customer. 9:16 and 16:9, draft voice first.
+
+Or by hand:
+
+```bash
+node scripts/new-story.mjs my-story --set coffee-shop
+# edit stories/my-story/story.json   (format: references/03-script-format.md)
+
+node scripts/render.mjs   stories/my-story --aspect 9x16 --stills 1,8,15 --scale 0.5   # free preview frames
+node scripts/voice.mjs    stories/my-story --provider local                              # draft voice (Windows)
+node scripts/mix.mjs      stories/my-story
+node scripts/render.mjs   stories/my-story --aspect both
+node scripts/assemble.mjs stories/my-story                                               # out/my-story-9x16.mp4 + -16x9.mp4
+```
+
+A finished example lives in [`examples/the-last-bean`](examples/the-last-bean): open its `story.json` to see how a story is written.
+
+## ElevenLabs voice
+
+Put `ELEVENLABS_API_KEY=...` in an environment variable or in a `.env` file in this folder (git-ignored), set a `voiceId` in your story, and **always** run `node scripts/voice.mjs <story> --estimate` first: it prints the number of characters that would be sent and sends nothing. Details in [`references/06-voice-and-music.md`](references/06-voice-and-music.md).
+
+## How it works
+
+```
+story.json ──► engine/world.html (three.js, headless Chrome) ──► frames ──► ffmpeg ──► silent MP4  ┐
+   │                                                                                                ├─► assemble ──► final MP4 (x2 aspects)
+   └─► voice.mjs (ElevenLabs / local) ──► mix.mjs (music + sfx + ducking + loudnorm) ──► mix.wav ───┘
+              └─► captions.json (word timings) ──► drawn into the frames
+```
+
+## Repository map
+
+| Path | What |
+|---|---|
+| `SKILL.md` | the workflow Claude follows |
+| `references/` | stack, strategy, story craft, script format, engine, camera, voice, captions, export, YouTube, troubleshooting, `sources.md` |
+| `engine/` | the voxel world: `world.html`, `lib/`, `sets/`, vendored three.js |
+| `scripts/` | `render`, `voice`, `captions`, `mix`, `sfx`, `assemble`, `doctor`, `new-story` |
+| `templates/` | story template, brief, script checklist, shot list, thumbnail and YouTube metadata sheets |
+| `assets/` | fonts (SIL OFL, licences included), palettes, caption presets |
+| `examples/` | `the-last-bean` |
+
+## Honest limits
+
+- Characters are faceless voxels: **no lip sync**. Narration plays over the scene.
+- The free draft voice is Windows-only and robotic, and caption highlight timing under it is estimated. Judge caption sync only with ElevenLabs audio or takes that have word timings.
+- **Not tested end to end:** the live ElevenLabs request (it follows the documentation; test one line first), and the optional HyperFrames polish step. Both are marked in [`references/sources.md`](references/sources.md).
+- ElevenLabs voices for Arabic dialects, including Tunisian Derja, are approximations: get a native speaker to check them.
+- Nothing here can promise views. The writing and pacing advice is practitioner craft, labelled as such, not research.
+- Rendering uses software GL (no GPU needed): about 3-4 minutes per aspect for a 25-second story on the machine this was built on.
+- Check YouTube's current rules on disclosing AI-generated content, and your ElevenLabs plan's terms before you monetise.
+
+## Licence
+
+MIT for the code in this repository ([LICENSE](LICENSE)). Bundled third-party files keep their own licences: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Contributions welcome: [CONTRIBUTING.md](CONTRIBUTING.md).
+
+The voxel engine began as the landing-page film world of Tawelti, a venue operating system I am building, and was generalised into this standalone toolkit.

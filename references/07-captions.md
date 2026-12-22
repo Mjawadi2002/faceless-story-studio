@@ -1,0 +1,40 @@
+# 07 · Captions
+
+Captions are drawn by `engine/lib/overlay.js` as an HTML layer **inside the render**, so they are burned into the video and identical in both aspects. Word timings come from `captions.json` (made by `voice.mjs`).
+
+## Styles (`captions.style`)
+
+| Style | Look | Words per phrase | Best for |
+|---|---|---|---|
+| `marker` | white outlined text; the spoken word sits in an amber highlighter box | up to 5 | story narration (default) |
+| `pop` | uppercase heavy display font, words appear as they are spoken, the current word is amber | up to 3 | comedy, fast hooks |
+| `karaoke` | the whole line is shown dimmed; spoken words turn white, the current word amber | up to 8 | calm narration, long form |
+| `clean` | plain Outfit text with a soft shadow, no highlight | up to 9 | serious tone, subtitles |
+
+Change a style without re-doing the voice: `node scripts/captions.mjs <story> --style pop`, then re-render.
+
+## Placement and size
+
+- 9:16: baseline at about 66 % of frame height. 16:9: about 84 %. Sizes scale with the frame (`--u` unit in overlay.css).
+- Keep clear of the top 12 % and bottom 20 % of a 9:16 frame: the Shorts player overlays buttons and the title there. (Practitioner convention; the exact overlay area changes with app updates, so keep captions inside the centre.)
+- Maximum two lines. Phrases break on punctuation, after the maximum word count, or after a pause longer than 0.45 s.
+
+## Fonts
+
+Display: **Bagel Fat One** (titles/pop), **Bricolage Grotesque**, **Funnel Display**; body **Outfit**; mono **JetBrains Mono**; Arabic **Noto Kufi Arabic**. All are Google Fonts families (all SIL OFL 1.1, see assets/fonts/LICENSES.md) and are bundled as `.woff2` in `assets/fonts/`. Licence text should accompany redistribution; see `assets/fonts/LICENSES.md` (it says what was and was not verified).
+
+## Arabic and other right-to-left text
+
+Set `"captions": {"style": "marker", "rtl": true}`. The caption box gets `dir="rtl"` and the Arabic font. Rules learned in this project's earlier Tunisian films:
+- Write Arabic text in the JSON as normal Unicode; do not reverse it.
+- Do not mix Latin brand names mid-sentence if you can avoid it; bidirectional text reorders punctuation.
+- Check one still of the first Arabic phrase in each aspect before the full render.
+- Digits: keep Western digits for prices (4.500 DT) consistently.
+
+## Subtitle files for YouTube
+
+`node scripts/captions.mjs <story> --srt` also writes `captions.srt` and `captions.vtt` (7-word cues). Upload the SRT in YouTube Studio so viewers can turn captions on or translate them, and so the text is indexed.
+
+## Timing accuracy
+
+With ElevenLabs the highlight follows real alignment. With the local voice or `silent`, timings are estimated (the highlight may drift by a fraction of a second). Never judge caption sync on a draft voice.

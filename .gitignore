@@ -1,0 +1,9 @@
+.env
+stories/
+**/out/
+**/audio/raw/
+*.wav
+node_modules/
+*.silent.mp4
+examples/*/audio/fit/
+examples/*/audio/sfx/

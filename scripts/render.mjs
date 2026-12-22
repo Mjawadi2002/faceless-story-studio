@@ -1,0 +1,145 @@
+#!/usr/bin/env node
+// Renders a story to a silent MP4 (picture + captions overlay) by driving engine/world.html in headless Chrome.
+// No npm dependencies: Node 22+ (global WebSocket + fetch), Chrome, ffmpeg on PATH.  Pattern from Tawelti marketing/hero-film/render.mjs.
+//
+//   node scripts/render.mjs <story-dir> [--aspect 9x16|16x9|both] [--stills 1,5,12] [--scale 0.5] [--nocaps] [--out <dir>]
+//
+// <story-dir> contains story.json (and, once voice.mjs ran, captions.json). Output: <story-dir>/out/<slug>-<aspect>.silent.mp4
+// Sizes: 9x16 = 1080x1920, 16x9 = 1920x1080 (times --scale). One render at a time (lock file).
+import { spawn, spawnSync } from 'node:child_process';
+import { createServer } from 'node:http';
+import { readFile, mkdir, writeFile, rm } from 'node:fs/promises';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, unlinkSync, statSync } from 'node:fs';
+import { join, dirname, extname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { homedir, tmpdir, platform } from 'node:os';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2);
+const flag = (n) => args.includes('--' + n);
+const opt = (n, d) => (args.includes('--' + n) ? args[args.indexOf('--' + n) + 1] : d);
+const storyDir = resolve(args.find((a) => !a.startsWith('--') && args.indexOf(a) === 0) || '.');
+if (!existsSync(join(storyDir, 'story.json'))) { console.error('No story.json in ' + storyDir); process.exit(2); }
+const story = JSON.parse(readFileSync(join(storyDir, 'story.json'), 'utf8'));
+const slug = story.slug || 'story';
+const outDir = resolve(opt('out', join(storyDir, 'out')));
+const scale = parseFloat(opt('scale', '1'));
+const aspects = opt('aspect', 'both') === 'both' ? ['9x16', '16x9'] : [opt('aspect', 'both')];
+const stillsArg = opt('stills', null);
+const SIZE = { '9x16': [1080, 1920], '16x9': [1920, 1080] };
+
+// ---- find Chrome
+function findChrome() {
+  if (process.env.CHROME_PATH && existsSync(process.env.CHROME_PATH)) return process.env.CHROME_PATH;
+  const cands = [];
+  for (const base of [join(homedir(), '.cache/puppeteer/chrome'), join(homedir(), '.cache/hyperframes/chrome')]) {
+    if (!existsSync(base)) continue;
+    for (const v of readdirSync(base)) for (const p of ['chrome-win64/chrome.exe', 'chrome-linux64/chrome', 'chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing', 'chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing', 'chrome.exe']) cands.push(join(base, v, p));
+  }
+  cands.push('C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome');
+  return cands.find((p) => existsSync(p));
+}
+const CHROME = findChrome();
+if (!CHROME) { console.error('Chrome not found. Set CHROME_PATH (see references/00-stack-and-setup.md).'); process.exit(2); }
+const fr = spawnSync('ffmpeg', ['-version']); if (fr.status !== 0) { console.error('ffmpeg not found on PATH'); process.exit(2); }
+
+// ---- one render at a time
+const lock = join(tmpdir(), 'faceless-story-studio.lock');
+if (existsSync(lock) && Date.now() - statSync(lock).mtimeMs < 3 * 3600e3) { console.error('Another render holds ' + lock + ' (delete it if that render is dead).'); process.exit(3); }
+writeFileSync(lock, String(process.pid));
+const unlock = () => { try { unlinkSync(lock); } catch {} };
+
+// ---- static server: /s/* = story dir, everything else = skill root
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.webp': 'image/webp' };
+const server = createServer(async (req, res) => {
+  try {
+    const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    const base = p.startsWith('/s/') ? storyDir : root, rel = p.startsWith('/s/') ? p.slice(3) : p;
+    const f = resolve(base, '.' + (rel.startsWith('/') ? rel : '/' + rel));
+    if (!f.startsWith(base)) { res.writeHead(403).end(); return; }
+    const body = await readFile(f);
+    res.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }).end(body);
+  } catch { res.writeHead(404).end(); }
+});
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+const base = `http://127.0.0.1:${server.address().port}`;
+
+let chrome, browser, profile, killed = false;
+async function cleanup(code = 0) {
+  if (killed) return; killed = true;
+  try { browser?.close(); } catch {}
+  try { chrome?.kill(); } catch {}
+  server.close(); unlock();
+  await new Promise((r) => setTimeout(r, 600)); /* Windows keeps the profile locked briefly after kill */
+  if (profile) await rm(profile, { recursive: true, force: true, maxRetries: 8, retryDelay: 300 }).catch(() => {});
+  process.exit(code);
+}
+process.on('uncaughtException', (e) => { console.error(e); cleanup(1); });
+process.on('SIGINT', () => cleanup(130)); process.on('SIGTERM', () => cleanup(143));
+
+async function openPage(W, H, captions) {
+  profile = mkdtempSync(join(tmpdir(), 'fss-'));
+  chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, `--window-size=${W},${H}`,
+    '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--hide-scrollbars',
+    '--force-device-scale-factor=1', '--disable-background-timer-throttling', '--no-first-run', '--allow-file-access-from-files', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const wsUrl = await new Promise((ok, no) => {
+    let buf = '';
+    chrome.stderr.on('data', (d) => { buf += d; const m = buf.match(/ws:\/\/[^\s]+/); if (m) ok(m[0]); });
+    chrome.on('exit', () => no(new Error('Chrome exited early:\n' + buf)));
+    setTimeout(() => no(new Error('Chrome did not start:\n' + buf)), 30000);
+  });
+  browser = new WebSocket(wsUrl); await new Promise((ok) => (browser.onopen = ok));
+  let id = 0; const pending = new Map();
+  browser.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { const [ok, no] = pending.get(d.id); pending.delete(d.id); d.error ? no(new Error(d.error.message)) : ok(d.result); } };
+  const send = (method, params = {}, sessionId) => new Promise((ok, no) => { const i = ++id; pending.set(i, [ok, no]); browser.send(JSON.stringify({ id: i, method, params, sessionId })); });
+  const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
+  const cdp = (m, p) => send(m, p, sessionId);
+  await cdp('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: false });
+  await cdp('Page.enable'); await cdp('Runtime.enable');
+  const evalJs = async (expression) => { const r = await cdp('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || 'eval failed'); return r.result.value; };
+  const capq = captions && existsSync(join(storyDir, 'captions.json')) ? '&captions=/s/captions.json' : '&nocaps=1';
+  await cdp('Page.navigate', { url: `${base}/engine/world.html?story=/s/story.json&film=1${capq}` });
+  for (let i = 0; i < 480; i++) {
+    if (await evalJs('!!window.__storyReady')) break;
+    const err = await evalJs('window.__storyError||null'); if (err) throw new Error('world page error: ' + err);
+    await new Promise((r) => setTimeout(r, 250)); if (i === 479) throw new Error('world page never became ready');
+  }
+  const shot = async (t, format = 'jpeg', quality = 92) => {
+    await evalJs(`window.__story.seek(${t})`);
+    const r = await cdp('Page.captureScreenshot', { format, quality: format === 'jpeg' ? quality : undefined, captureBeyondViewport: false });
+    return Buffer.from(r.data, 'base64');
+  };
+  return { evalJs, shot };
+}
+const closePage = async () => { try { browser.close(); } catch {} try { chrome.kill(); } catch {} await new Promise((r) => setTimeout(r, 600)); if (profile) await rm(profile, { recursive: true, force: true, maxRetries: 8, retryDelay: 300 }).catch(() => {}); };
+
+try {
+  await mkdir(outDir, { recursive: true });
+  for (const asp of aspects) {
+    const [bw, bh] = SIZE[asp]; const W = Math.round(bw * scale / 2) * 2, H = Math.round(bh * scale / 2) * 2;
+    const page = await openPage(W, H, !flag('nocaps'));
+    const { duration, fps } = await page.evalJs('({duration:window.__story.duration,fps:window.__story.fps})');
+    console.log(`[${asp}] ${W}x${H}, ${duration}s @ ${fps}fps`);
+    if (stillsArg) {
+      const dir = join(outDir, 'stills'); await mkdir(dir, { recursive: true });
+      for (const s of stillsArg.split(',')) { const t = Number(s); const f = join(dir, `${slug}-${asp}-t${String(t).replace('.', '_')}.png`); await writeFile(f, await page.shot(t, 'png')); console.log('still', f); }
+      await closePage(); continue;
+    }
+    const out = join(outDir, `${slug}-${asp}.silent.mp4`);
+    const enc = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
+      '-vf', 'scale=in_range=pc:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-profile:v', 'high', '-r', String(fps), '-movflags', '+faststart', '-an', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const total = Math.round(duration * fps), t0 = Date.now(); let tiny = 0;
+    for (let f = 0; f < total; f++) {
+      const buf = await page.shot(f / fps);
+      tiny = buf.length < (W * H) / 60 ? tiny + 1 : 0; /* a fade from/to black is normal; a whole second of empty frames means GL was lost or the disk is full */
+      if (tiny > fps) { console.error(`frames ${f - tiny + 1}..${f} are blank (${buf.length} bytes): GL lost or disk full?`); enc.stdin.destroy(); await cleanup(1); }
+      if (!enc.stdin.write(buf)) await new Promise((r) => enc.stdin.once('drain', r));
+      if (f % 60 === 0) console.log(`[${asp}] frame ${f}/${total}  ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+    }
+    enc.stdin.end(); await new Promise((ok) => enc.on('close', ok));
+    console.log(`[${asp}] wrote ${out}`);
+    await closePage();
+  }
+  await cleanup(0);
+} catch (e) { console.error(e.message); await cleanup(1); }

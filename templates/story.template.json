@@ -1,0 +1,35 @@
+{
+  "title": "Untitled story",
+  "slug": "untitled",
+  "fps": 30,
+  "duration": 20,
+  "set": "street",
+  "setOptions": { "shops": ["BAKERY", "COFFEE", "BOOKS"] },
+  "tod": [[0, 0.3], [20, 0.4]],
+  "handle": "@yourchannel",
+  "cast": {
+    "hero": { "look": "heroine", "at": "left", "state": "idle" }
+  },
+  "acts": [
+    { "who": "hero", "t": 1.0, "go": "mid", "speed": 2.2 },
+    { "who": "hero", "t": 6.0, "state": "think" }
+  ],
+  "props": [],
+  "emotes": [
+    { "who": "hero", "t": 6.2, "kind": "q", "d": 1.6 }
+  ],
+  "camera": [
+    { "t": 0, "shot": "wide" },
+    { "t": 20, "shot": "wide" }
+  ],
+  "titles": [
+    { "t0": 0.3, "t1": 2.6, "kicker": "A short story", "text": "Your *Title*", "sub": "" }
+  ],
+  "voice": { "provider": "auto", "voiceId": "", "model": "eleven_v3", "localVoice": "Microsoft Zira Desktop", "rate": 0 },
+  "captions": { "style": "marker" },
+  "music": { "mood": "warm", "gain": 0.3 },
+  "sfx": [],
+  "lines": [
+    { "id": "l1", "t": 2.8, "text": "Write the first line here. Make it a question or a promise." }
+  ]
+}

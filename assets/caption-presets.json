@@ -1,0 +1,7 @@
+{
+  "_note": "Documentation of the four built-in styles implemented in engine/lib/overlay.css and overlay.js. Select one with story.json captions.style.",
+  "marker":  { "maxWordsPerPhrase": 5, "highlight": "amber box on current word", "font": "Funnel Display 800" },
+  "pop":     { "maxWordsPerPhrase": 3, "highlight": "current word amber, uppercase", "font": "Bagel Fat One" },
+  "karaoke": { "maxWordsPerPhrase": 8, "highlight": "dim line, spoken words white, current amber", "font": "Bricolage Grotesque 800" },
+  "clean":   { "maxWordsPerPhrase": 9, "highlight": "none", "font": "Outfit 600" }
+}

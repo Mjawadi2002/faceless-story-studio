@@ -1,0 +1,8 @@
+* text=auto
+*.woff2 binary
+*.gif binary
+*.png binary
+*.mp4 binary
+*.wav binary
+*.sh text eol=lf
+engine/vendor/* -text

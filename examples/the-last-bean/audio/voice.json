@@ -1,0 +1,71 @@
+{
+ "provider": "local",
+ "report": [
+  {
+   "id": "l1",
+   "start": 2.6,
+   "dur": 3.28,
+   "room": 3.28,
+   "tempo": 1.02,
+   "ok": true,
+   "over": 0,
+   "provider": "local",
+   "timings": "estimated"
+  },
+  {
+   "id": "l2",
+   "start": 6,
+   "dur": 1.68,
+   "room": 2.48,
+   "tempo": 1,
+   "ok": true,
+   "over": 0,
+   "provider": "local",
+   "timings": "estimated"
+  },
+  {
+   "id": "l3",
+   "start": 8.6,
+   "dur": 2.02,
+   "room": 3.08,
+   "tempo": 1,
+   "ok": true,
+   "over": 0,
+   "provider": "local",
+   "timings": "estimated"
+  },
+  {
+   "id": "l4",
+   "start": 11.8,
+   "dur": 2.94,
+   "room": 2.98,
+   "tempo": 1,
+   "ok": true,
+   "over": 0,
+   "provider": "local",
+   "timings": "estimated"
+  },
+  {
+   "id": "l5",
+   "start": 14.9,
+   "dur": 1.96,
+   "room": 4.58,
+   "tempo": 1,
+   "ok": true,
+   "over": 0,
+   "provider": "local",
+   "timings": "estimated"
+  },
+  {
+   "id": "l6",
+   "start": 19.6,
+   "dur": 1.84,
+   "room": 5.3,
+   "tempo": 1,
+   "ok": true,
+   "over": 0,
+   "provider": "local",
+   "timings": "estimated"
+  }
+ ]
+}

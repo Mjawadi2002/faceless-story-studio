@@ -1,0 +1,8 @@
+{
+  "_note": "tawelti = the exact tokens of the Tawelti landing film (from the project design system). The others are suggested starting points chosen for this skill, not taken from any brand: check contrast of caption text before using them.",
+  "tawelti": { "forestDeep": "#143528", "forest": "#1E4D3B", "amber": "#E8A33D", "bone": "#F6F7F4", "ink": "#14201B" },
+  "midnight": { "bg": "#0E1A2B", "accent": "#F2C14E", "ink": "#0B1220", "paper": "#F4F1EA" },
+  "berry":    { "bg": "#3A1D3F", "accent": "#FF8FAB", "ink": "#1B0E1F", "paper": "#FFF4F6" },
+  "sand":     { "bg": "#C9A66B", "accent": "#2F5D50", "ink": "#2A2118", "paper": "#FBF5E9" },
+  "slate":    { "bg": "#2B3440", "accent": "#7FD1B9", "ink": "#12171D", "paper": "#EEF2F5" }
+}
