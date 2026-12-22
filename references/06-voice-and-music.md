@@ -39,6 +39,10 @@ English first. For French, Arabic or Tunisian Derja: write the lines in that lan
 
 If Claude has the ElevenLabs connector, it can generate each line with `creative_generate_speech`; save each result as `stories/<slug>/audio/raw/<line id>.mp3` and run `voice.mjs --provider files`. Generations spend your ElevenLabs credits, so check the estimate first.
 
+The connector's status result carries word timings (`media[].words`: `text`, `start`, `end`). Save them as `audio/raw/<line id>.words.json` in the form `[{"w":"Every","t0":0.24,"t1":0.4}]` and the captions are exact. **Drop the audio-tag words first:** a tag like `[quiet, warm]` comes back as several words (`[quiet,` and `warm]`), so skip every word from one that starts with `[` to the one that ends with `]`.
+
+**A cast of voices.** For dialogue, pick one voice per character with `creative_list_voices` (and one narrator), keep the ids in a series bible, and generate each line with its speaker's voice. Mark each line with `"who"` so the captions show who is talking. `examples/the-last-quest-s1e1` has 19 lines in 6 voices.
+
 ## Music and sound effects
 
 - `music.mood`: `warm` `playful` `tense` `sad` (synthesised in `scripts/sfx.mjs`, no samples, royalty-free because it is generated here), or `music.file` to use your own track that you have the rights to.

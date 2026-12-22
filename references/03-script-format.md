@@ -12,12 +12,16 @@ Scaffold one: `node scripts/new-story.mjs <slug> --set coffee-shop` (creates `st
 | `fps` | 30 |
 | `duration` | seconds. `assemble.mjs` checks the final file against it |
 | `set` | `coffee-shop` · `street` · `bedroom` · `forest` · `souk` · `office` · `realm` |
-| `setOptions` | per-set options, e.g. coffee-shop `{name, sub, board:[[item,price],...]}`, street `{shops:[3 names]}`, souk `{stalls:[3 names]}` |
+| `setOptions` | per-set options, e.g. coffee-shop `{name, sub, board:[[item,price],...]}`, street `{shops:[3 names]}`, souk `{stalls:[3 names]}`, realm `{camp:true, clear:[[x0,x1,z0,z1]], fireFlare:[t], bed5Until:t}` (night camp with a campfire and five bedrolls; `clear` removes trees and rocks from rectangles; `fireFlare` makes the campfire flare at those times; `bed5Until` hides the fifth bedroll from that time) |
 | `tod` | time of day: a number or keys `[[t, value], ...]`. **0 = bright day, 0.33 = golden afternoon, 0.67 = dusk, 1 = night** (smoothly blended between) |
 | `handle` | small channel tag shown top-right (`"@yourchannel"`); omit for none |
 | `fades` | `{"in":0.4,"out":0.6}` seconds of black at start/end (default 0.3 / 0.5) |
 | `progress` | `true` draws a thin progress bar |
 | `portraitPull` | how far the camera backs off in 9:16 (default 1.18) |
+| `sky` | per-scene sky: `[{"t0":0,"t1":13.6,"color":"0x121829","fog":"0x121829"}]` overrides the set's sky inside each window (night camp, warm flashback, dawn) |
+| `grade` | colour grade on the 3D picture, e.g. a flashback: `[{"t0":13.6,"t1":20.2,"fade":0.25,"sepia":0.55,"saturate":0.8,"brightness":1.06,"contrast":0.94}]`. Captions and titles are not graded |
+| `titleStyle` | `"tale"` gives every title card the storybook look (Cinzel, gold accent); a card can also set `"style"` itself |
+| `speakers` | who talks, for coloured captions: `{"narrator":{"narrator":true,"color":"#E8C77A"},"maren":{"name":"Maren","color":"#C3A6F2"}}` |
 
 ## cast
 
@@ -78,7 +82,8 @@ Consecutive keys are **interpolated**, so a long gap between two different shots
 ```
 - Each line starts at `t` and may run until the next line starts. `voice.mjs` fits the take into that window (speeds up at most 1.15x) and **reports an overflow**; fix overflow by shortening the text or moving the next line, not by rushing the voice.
 - `[tags]` go to ElevenLabs v3 only; they are removed from captions and from the local voice.
-- Caption `style`: `pop` · `marker` · `karaoke` · `clean` (references/07). `rtl: true` for Arabic.
+- Caption `style`: `pop` · `marker` · `karaoke` · `clean` · `tale` (references/07). `rtl: true` for Arabic. `yp` / `yl` move the captions in 9:16 / 16:9 (percent of frame height; defaults 66 / 84).
+- **Several voices (dialogue):** give each line `"who"` (a key of `speakers`) and, for the ElevenLabs API route, `"voiceId"` (overrides `voice.voiceId` for that line). A new speaker always starts a new caption phrase; with the `tale` style the speaker's name is shown above the words in their colour, the narrator is shown in italics with no name. See `examples/the-last-quest-s1e1`.
 
 ## music, sfx
 
@@ -86,6 +91,7 @@ Consecutive keys are **interpolated**, so a long gap between two different shots
 "music": { "mood": "warm", "gain": 0.3 },            // moods: warm playful tense sad none, or "file": "path.mp3"
 "sfx":   [ { "t": 0.8, "name": "door", "gain": 0.7 } ]  // names: node scripts/sfx.mjs list
 //   or  { "t": 3.25, "file": "audio/sfx/staff.mp3", "gain": 0.55 }  // a recorded or generated file, path relative to the story folder
+//   add "dur": 13.6 to cut a long file (an ambience bed) with a 0.8 s fade-out
 ```
 
 ## Validate before you render

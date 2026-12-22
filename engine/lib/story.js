@@ -130,7 +130,8 @@ function boot(story,set,ctx){
   Stage.setCamKeys(story.camera&&story.camera.length?story.camera:[{t:0,shot:'wide'}],set.shots);
   const DUR=story.duration,FPS=story.fps||30;
   function draw(t){
-    Stage.setTod(todAt(t),set.sky);
+    let sky=set.sky;if(story.sky)for(const w of story.sky){if(t>=w.t0&&t<w.t1){sky={color:w.color!=null?+w.color:null,fog:w.fog!=null?+w.fog:(w.color!=null?+w.color:null)};break;}}   /* story.sky = [{t0,t1,color,fog}] overrides the set's sky per scene */
+    Stage.setTod(todAt(t),sky);
     cast.forEach(a=>{evalActor(a,t);const r=a.c.root;r.visible=a.visible;r.position.set(a.x,a.y,a.z);r.rotation.y=a.yaw;pose(a.c,a.state,t);});
     props.forEach(o=>evalProp(o,t));
     emotes.forEach(o=>evalEmote(o,t));

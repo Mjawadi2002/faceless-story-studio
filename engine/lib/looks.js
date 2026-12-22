@@ -22,6 +22,7 @@ window.LOOKS2=Object.assign({},LOOKS,{
   elf:     {skin:SKIN[0],top:0x3F7D4F,sleeve:0x2F5E3B,bot:0x5C4A32,hair:0xF2DC8C,style:'long',ears:'elf',cape:0x2F5E3B,weapon:'bow',shoe:0x5C4A32},
   knight:  {skin:SKIN[1],top:0xB9C2C9,sleeve:0x9AA3AA,bot:0x6E767C,hair:0x3A2416,style:'short',hat:'helm',metal:0xC4CCD2,plume:0xC2452D,armor:0x9AA3AA,cape:0x1E4D3B,weapon:'sword',shield:0x1E4D3B,shieldMark:0xE8B23D,shoe:0x4A4F54},
   dwarf:   {skin:SKIN[1],top:0x8E4A2E,sleeve:0x6B4528,bot:0x4A3426,hair:0xB5562A,style:'short',hat:'horned',beard:0xB5562A,armor:0x7C8288,weapon:'axe',scale:.74,shoe:0x2E2A26},
+  healer:  {skin:SKIN[1],top:0xEDE3CC,sleeve:0xEDE3CC,bot:0x8A7A64,hair:0x2A1A12,style:'short',robe:0xEDE3CC,cape:0x5A0E12,shoe:0x4A3426},
   devilking:{skin:0x4A1C1E,top:0x151012,sleeve:0x151012,bot:0x151012,hair:0x0E0A0A,style:'short',hat:'crown',horns:0xD8CBB0,glowEyes:true,cape:0x5A0E12,armor:0x2B2224,scale:1.6,shoe:0x0E0A0A}
 });
 window.resolveLook=function(l){

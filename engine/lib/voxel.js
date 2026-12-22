@@ -162,9 +162,10 @@ function pose(c,st,t,sp){
     case 'march':{const p=t*8;legs=Math.sin(p)*.55;la=-Math.sin(p)*.35;ra=c.o.weapon?-.5:Math.sin(p)*.35;by=Math.abs(Math.sin(p))*.035;break;}
     case 'menace':{la=ra=-.75+Math.sin(t*1.3)*.08;lz=.55;rz=.55;by=Math.sin(t*1.3)*.03;hx=.1;hy=Math.sin(t*.4)*.15;break;}
     case 'stand':{by=Math.sin(t*1.5+(c.seed||0))*.01;la=-.15;ra=c.o.weapon?-.45:-.15;hx=.04;break;}
+    case 'tend':{lg=-1.5;la=-1.05+Math.sin(t*2.6)*.18;ra=-1.05+Math.sin(t*2.6+1.6)*.18;hx=.38;hy=Math.sin(t*.7)*.08;break;}   /* sitting on the ground, smoothing something in front */
     default:{by=Math.sin(t*2+(c.seed||0))*.012;hy=Math.sin(t*.5+(c.seed||0))*.2;la=Math.sin(t*1.4)*.04;ra=c.o.hold==='tray'?-.95:c.o.hold==='clip'?-.4:c.o.hold==='phone'?-.5:c.o.weapon?-.4:-la;}
   }
-  if(st==='sit'||st==='sip'||st==='chat'||st==='type'||st==='hand'){lL.rotation.x=lR.rotation.x=lg;}else{lL.rotation.x=legs;lR.rotation.x=-legs;}
+  if(st==='sit'||st==='sip'||st==='chat'||st==='type'||st==='hand'||st==='tend'){lL.rotation.x=lR.rotation.x=lg;}else{lL.rotation.x=legs;lR.rotation.x=-legs;}
   aL.rotation.x=la;aR.rotation.x=ra;aL.rotation.z=-lz;aR.rotation.z=rz;c.head.rotation.y=hy;c.head.rotation.x=hx;c.body.position.y=by;
   if(c.weapon){c.weapon.rotation.x=c.o.weapon==='sword'?0:-ra;if(c.weapon.userData.orb){const k=st==='cast'?1.25+Math.sin(t*9)*.18:1;c.weapon.userData.orb.scale.setScalar(.2*k);}}
   if(c.bow)c.bow.rotation.x=-la;

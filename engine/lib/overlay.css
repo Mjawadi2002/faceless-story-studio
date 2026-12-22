@@ -4,6 +4,9 @@
 @font-face{font-family:"Outfit";src:url("../../assets/fonts/outfit-latin.woff2") format("woff2");font-weight:100 900}
 @font-face{font-family:"Funnel Display";src:url("../../assets/fonts/funnel-display-latin.woff2") format("woff2");font-weight:300 800}
 @font-face{font-family:"Noto Kufi Arabic";src:url("../../assets/fonts/noto-kufi-arabic-arabic.woff2") format("woff2");font-weight:100 900}
+@font-face{font-family:"Cinzel";src:url("../../assets/fonts/cinzel.ttf") format("truetype");font-weight:400 900}
+@font-face{font-family:"Alegreya";src:url("../../assets/fonts/alegreya.ttf") format("truetype");font-weight:400 900;font-style:normal}
+@font-face{font-family:"Alegreya";src:url("../../assets/fonts/alegreya-italic.ttf") format("truetype");font-weight:400 900;font-style:italic}
 @font-face{font-family:"JetBrains Mono";src:url("../../assets/fonts/jetbrains-mono-latin.woff2") format("woff2");font-weight:100 800}
 :root{--forest-deep:#143528;--forest:#1E4D3B;--amber:#E8A33D;--bone:#F6F7F4;--ink:#14201B;--cream:#F4EFE4;--u:1px}
 #ov{position:absolute;inset:0;pointer-events:none;overflow:hidden;font-family:"Funnel Display","Bricolage Grotesque",Outfit,"Noto Kufi Arabic",sans-serif}
@@ -34,3 +37,19 @@
 .ov-fade{position:absolute;inset:0;background:#000}
 .ov-bar{position:absolute;left:0;bottom:0;height:calc(var(--u)*8);background:var(--amber)}
 .ov-handle{position:absolute;font-family:"JetBrains Mono",monospace;font-size:calc(var(--u)*26);letter-spacing:.08em;color:#fff;background:rgba(20,32,27,.72);border-radius:99px;padding:.3em .85em}
+
+/* tale: storybook captions for adventure / fantasy. Book serif, soft shadow instead of a sticker outline,
+   the live word lit in the speaker's colour (--sc), a small Roman-capitals name above dialogue, narrator in italics. */
+.ov-cap.s-tale{flex-direction:column;gap:calc(.12*var(--fs));line-height:1.12}
+.s-tale .ov-row{display:flex;flex-wrap:wrap;justify-content:center;gap:0 calc(.24*var(--fs))}
+.s-tale .ov-name{font-family:Cinzel,serif;font-weight:700;font-size:calc(var(--fs)*.36);letter-spacing:.32em;color:var(--sc,#E8C77A);text-shadow:0 0 calc(var(--fs)*.14) rgba(0,0,0,.85),0 calc(var(--fs)*.03) 0 rgba(0,0,0,.7);padding-left:.32em}
+.s-tale .ov-w{font-family:Alegreya,Georgia,serif;font-weight:700;letter-spacing:0;color:#F4EBD8;-webkit-text-stroke:0;opacity:.78;
+  text-shadow:0 calc(var(--fs)*.04) calc(var(--fs)*.02) rgba(0,0,0,.9),0 0 calc(var(--fs)*.22) rgba(0,0,0,.75),0 0 calc(var(--fs)*.5) rgba(0,0,0,.45)}
+.s-tale .ov-w.on{opacity:1}
+.s-tale .ov-w.cur{color:var(--sc,#E8C77A)}
+.s-tale.narr .ov-w{font-style:italic;font-weight:600}
+/* tale title card: carved capitals, thin gold rules, italic subtitle */
+.ov-card.tale .h{font-family:Cinzel,serif;font-weight:800;letter-spacing:.06em;color:#F4EBD8;-webkit-text-stroke:0;text-shadow:0 calc(var(--hs)*.03) calc(var(--hs)*.02) rgba(0,0,0,.85),0 0 calc(var(--hs)*.35) rgba(0,0,0,.6)}
+.ov-card.tale .h em{color:#E8C77A}
+.ov-card.tale .k{font-family:Cinzel,serif;font-weight:700;letter-spacing:.4em;background:none;border:0;color:#E8C77A;font-size:calc(var(--u)*30);padding:0 0 .5em .4em;text-shadow:0 0 calc(var(--u)*18) rgba(0,0,0,.9)}
+.ov-card.tale .s{font-family:Alegreya,Georgia,serif;font-style:italic;font-weight:500;background:none;border:0;color:#F4EBD8;font-size:calc(var(--u)*44);padding:.5em 0 0;border-top:calc(var(--u)*2) solid rgba(232,199,122,.75);border-radius:0;text-shadow:0 0 calc(var(--u)*20) rgba(0,0,0,.95)}

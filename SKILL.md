@@ -26,12 +26,14 @@ You turn a story idea into finished videos: `out/<slug>-9x16.mp4` (1080x1920) an
 ### 1. Brief  (GATE: confirm with the user)
 Ask or infer: premise, format (Short, long, or both), language, set, cast, voice, mood. Write `stories/<slug>/brief.md` from `templates/brief.md`. Read `references/02-story-craft.md` and propose a hook, a turn and an ending in 3 lines. Do not continue until the user agrees or says "just do it".
 
+**A series** (several episodes with the same cast): write a series bible and a season outline first, then one story folder per episode. Follow the series rules in `references/02-story-craft.md` (characters talk, one human moment, a recurring object, end on a question, no stock phrases, one visual identity, real audio). Model: `examples/the-last-quest-s1e1/series/`.
+
 ### 2. Scaffold
 `node scripts/new-story.mjs <slug> --set <set>` then edit `stories/<slug>/story.json`.
 Sets: `coffee-shop`, `street`, `bedroom`, `forest`, `souk`, `office`, `realm` (fantasy) (anchors and shots in `references/05`).
 
 ### 3. Write the story
-Fill `story.json` following `references/03-script-format.md`: cast, acts, props, emotes, camera, titles, lines, music, sfx. Tick `templates/script-checklist.md`. Keep lines under 12 words; change the picture every 3-4 s; one hero, one want.
+Fill `story.json` following `references/03-script-format.md`: cast, acts, props, emotes, camera, titles, lines, music, sfx. Tick `templates/script-checklist.md`. Keep lines under 12 words; change the picture every 3-4 s; one hero, one want. Dialogue: give each line `who` and set `speakers` + `captions.style: "tale"` so viewers see who talks. For a script longer than a few beats, generate `story.json` from a small `build-story.cjs` (see the s1e1 example) so timings stay editable.
 
 ### 4. Block-out stills  (free, about 20 s)
 `node scripts/render.mjs stories/<slug> --aspect 9x16 --stills 1,6,12 --scale 0.5` and again with `--aspect 16x9`. Open the PNGs in `stories/<slug>/out/stills/`. Fix camera or staging until both aspects read well (hidden characters, empty sky, props not visible).

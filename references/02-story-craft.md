@@ -42,3 +42,17 @@ Chapter the story into 3-5 scenes, each with its own mini-hook. Put a "pattern i
 - Write for the ear: contractions, no semicolons, no brackets except audio tags.
 - Add ElevenLabs v3 audio tags sparingly, at the start of a line: `[curious]`, `[warmly]`, `[whispers]`. Tags are for emotion; one per line at most. The local SAPI voice cannot perform them, and `voice.mjs` strips them from the caption text.
 - Read every line aloud once. If you run out of breath, cut words.
+
+## Making a series that does not look like a slop channel
+
+Practitioner rules (craft, not research), as used for `examples/the-last-quest-s1e1`:
+
+1. **Characters talk.** Keep the narrator to about 40% of the lines; short specific dialogue carries the scenes.
+2. **One small human moment per episode** (a joke, a stubborn "No.", a gesture), not only lore narration.
+3. **One recurring object carries the emotion** (in the example: a fifth bedroll in the same red as the villain's cape).
+4. **End on a question, never a summary,** then a "Next episode" card.
+5. **No stock phrases:** "in a world", "embark", "epic journey", "unleash", "destiny awaits", "little did they know".
+6. **One visual identity per series:** same cast colours, title card, caption style, numbering, end card.
+7. **Real audio:** recorded or generated voices, music and effects; one effect per visible action, no whoosh on every cut.
+
+Write a series bible first (premise, one world rule the whole season follows from, characters, voices with their ids, the rules above) and an outline with hook, turn and closing question per episode. The example folder has both.

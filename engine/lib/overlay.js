@@ -4,7 +4,7 @@
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const back=x=>{x=clamp(x,0,1)-1;return 1+2.9*x*x*x+1.9*x*x;};
 const smooth=x=>{x=clamp(x,0,1);return x*x*x*(x*(x*6-15)+10);};
-const MAXW={pop:3,marker:5,karaoke:8,clean:9};
+const MAXW={pop:3,marker:5,karaoke:8,clean:9,tale:7};
 const O={};
 O.init=function(story,caps,W,H){
   const root=document.getElementById('ov');root.innerHTML='';
@@ -20,16 +20,16 @@ O.init=function(story,caps,W,H){
     const max=cs.maxWords||MAXW[O.style]||5;let cur=[];
     caps.words.forEach((w,i)=>{
       cur.push(w);const nx=caps.words[i+1];
-      const end=/[.!?؟…:;]$/.test(w.w)||(/[,،]$/.test(w.w)&&cur.length>=2)||cur.length>=max||!nx||(nx.t0-w.t1>.45);
-      if(end){O.phr.push({t0:cur[0].t0,t1:cur[cur.length-1].t1,words:cur});cur=[];}
+      const end=/[.!?؟…:;]$/.test(w.w)||(/[,،]$/.test(w.w)&&cur.length>=2)||cur.length>=max||!nx||(nx.t0-w.t1>.45)||(nx.who!==w.who);   /* a new speaker always starts a new phrase */
+      if(end){O.phr.push({t0:cur[0].t0,t1:cur[cur.length-1].t1,words:cur,who:w.who});cur=[];}
     });
   }
   O.capEl=document.createElement('div');O.capEl.className='ov-cap s-'+O.style;O.capEl.style.setProperty('--fs',fs+'px');if(O.rtl)O.capEl.setAttribute('dir','rtl');
-  const y=cs.y!=null?cs.y:(O.por?66:84);O.capEl.style.top=y+'%';O.capEl.style.transform='translateY(-50%)';
+  const y=O.por?(cs.yp??cs.y??66):(cs.yl??cs.y??84);O.capEl.style.top=y+'%';O.capEl.style.transform='translateY(-50%)';
   root.appendChild(O.capEl);O.curPhrase=-2;
   /* cards */
   O.cards=(story.titles||[]).map(c=>{
-    const el=document.createElement('div');el.className='ov-card';el.style.display='none';
+    const el=document.createElement('div');el.className='ov-card'+((c.style||story.titleStyle)==='tale'?' tale':'');el.style.display='none';
     el.style.setProperty('--hs',((c.size||(O.por?150:130))*u)+'px');el.style.setProperty('--cy',(c.y||(O.por?40:46))+'%');
     if(O.rtl||c.rtl)el.setAttribute('dir','rtl');
     const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
@@ -47,7 +47,15 @@ O.update=function(t){
   let pi=-1;for(let i=0;i<O.phr.length;i++){const p=O.phr[i];if(t>=p.t0-.04&&t<=p.t1+.3){pi=i;break;}}
   if(pi!==O.curPhrase){
     O.curPhrase=pi;O.capEl.innerHTML='';O.ws=[];
-    if(pi>=0){O.phr[pi].words.forEach(w=>{const s=document.createElement('span');s.className='ov-w';s.textContent=w.w;O.capEl.appendChild(s);O.ws.push({w,s});});}
+    if(pi>=0){
+      const ph=O.phr[pi],sp=(O.story.speakers||{})[ph.who]||null;let host=O.capEl;
+      if(O.style==='tale'){
+        O.capEl.classList.toggle('narr',!sp||!!sp.narrator);O.capEl.style.setProperty('--sc',(sp&&sp.color)||'#E8C77A');
+        if(sp&&sp.name&&!sp.narrator){const n=document.createElement('div');n.className='ov-name';n.textContent=sp.name;O.capEl.appendChild(n);}
+        host=document.createElement('div');host.className='ov-row';O.capEl.appendChild(host);
+      }
+      ph.words.forEach(w=>{const s=document.createElement('span');s.className='ov-w';s.textContent=w.w;host.appendChild(s);O.ws.push({w,s});});
+    }
   }
   if(pi>=0){
     const p=O.phr[pi],age=t-p.t0;
@@ -66,6 +74,13 @@ O.update=function(t){
     el.style.display='';el.style.opacity=String(Math.min(1,age/.12,k));
     el.style.transform='translate(-50%,-50%) scale('+(back(age/.35)*(.94+.06*k)).toFixed(3)+')';
   });
+  /* colour grade on the 3D picture: story.grade = [{t0,t1,fade,sepia,saturate,brightness,contrast}] (e.g. a flashback) */
+  if(O.story.grade&&O.story.grade.length){
+    const cv=document.getElementById('c');let flt='';
+    O.story.grade.forEach(g=>{const fd=g.fade||.3;if(t<g.t0-fd||t>g.t1+fd)return;const w=smooth(Math.min((t-(g.t0-fd))/fd,((g.t1+fd)-t)/fd,1));
+      flt='sepia('+((g.sepia||0)*w).toFixed(3)+') saturate('+(1+((g.saturate??1)-1)*w).toFixed(3)+') brightness('+(1+((g.brightness??1)-1)*w).toFixed(3)+') contrast('+(1+((g.contrast??1)-1)*w).toFixed(3)+')';});
+    cv.style.filter=flt;
+  }
   if(O.bar)O.bar.style.width=(clamp(t/O.story.duration,0,1)*100)+'%';
   /* fades: story.fades = {in:.4,out:.6} */
   const f=O.story.fades||{in:.3,out:.5};let o=0;

@@ -24,6 +24,7 @@ def('umbrella',g=>{mb(g,.03,.6,.03,K.ink,0,.3,0);mb(g,.7,.1,.7,K.danger,0,.62,0)
 def('map',g=>{mb(g,.4,.02,.3,K.cream,0,.01,0);mb(g,.1,.025,.02,K.danger,.05,.02,.02);});
 def('envelope',g=>{mb(g,.3,.03,.2,K.bone,0,.015,0);mb(g,.1,.04,.1,K.am,0,.03,0);});
 def('lamp',g=>{mb(g,.14,.03,.14,K.ink,0,.015,0);mb(g,.03,.34,.03,K.ink,0,.17,0);mb(g,.22,.16,.22,0xFFE9B8,0,.4,0,true);});
+def('bedroll',g=>{mb(g,.62,.26,.26,0x5A0E12,0,.13,0);mb(g,.64,.08,.08,0x3A080C,0,.13,.0);[-.2,.2].forEach(x=>mb(g,.05,.28,.28,0x3B2F26,x,.13,0));});
 def('cake',g=>{mb(g,.5,.04,.5,0xffffff,0,.02,0);mb(g,.34,.18,.34,K.cream,0,.13,0);mb(g,.34,.06,.34,K.pink,0,.25,0);mb(g,.03,.1,.03,K.bone,0,.33,0);mb(g,.04,.05,.04,K.am,0,.4,0,true);});
 
 function make(kind,scale){

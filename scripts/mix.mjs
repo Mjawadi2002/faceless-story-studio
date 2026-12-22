@@ -32,7 +32,7 @@ const vi = hasVoice ? add(join(aud, 'voice.wav')) : -1;
 
 const lab = [];
 if (mi >= 0) graph.push(`[${mi}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=${M.gain},atrim=0:${D},apad=whole_dur=${D}[mus]`);
-si.forEach(({ i, s }, k) => graph.push(`[${i}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=${s.gain ?? 0.8},adelay=${Math.round(s.t * 1000)}:all=1[s${k}]`));
+si.forEach(({ i, s }, k) => graph.push(`[${i}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=${s.gain ?? 0.8},${s.dur ? `atrim=0:${s.dur},afade=t=out:st=${Math.max(0, s.dur - 0.8)}:d=0.8,` : ''}adelay=${Math.round(s.t * 1000)}:all=1[s${k}]`));
 if (vi >= 0) graph.push(`[${vi}:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[v1][v2]`);
 let musLabel = null;
 if (mi >= 0) { if (vi >= 0) { graph.push('[mus][v1]sidechaincompress=threshold=0.02:ratio=12:attack=15:release=350[md]'); musLabel = '[md]'; } else musLabel = '[mus]'; lab.push(musLabel); }

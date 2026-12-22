@@ -24,6 +24,7 @@ Checked on **2026-12-22**. "Verified" = read in the source on that date. Everyth
 - three.js r128 (vendored, from the Tawelti landing world), headless Chrome 148 (puppeteer cache), ffmpeg 9.0.1, Node 24.5.
 - Windows SAPI voices present on the build machine: Zira, David (en-US), Hortense (fr-FR).
 - Loudness measured with ffmpeg two-pass loudnorm: the example mix reads about -14.1 LUFS, true peak -1.5 dBFS.
+- v0.3.0 (the-last-quest-s1e1): both finals passed `assemble.mjs` (1080x1920 and 1920x1080, yuv420p, AAC, 60.00 s) and read -14.0 LUFS in the final MP4s. The 19 ElevenLabs voice takes were generated through the Claude ElevenLabs connector, and their word timings came from the connector's status result. Not checked: listening to the audio. After the engine changes, stills of `the-last-bean` and `the-last-quest` (12 frames, both aspects) were byte-identical to the previous engine's.
 
 ## Heuristics (not studies)
 
@@ -31,5 +32,5 @@ Everything in references/01 and 02 about hooks, pacing, cadence and caption plac
 
 ## Licences (verified 2026-12-22)
 
-- Font licence texts downloaded from https://github.com/google/fonts (`ofl/<family>/OFL.txt`); each contains the SIL OFL 1.1 text. Stored in `assets/fonts/licenses/`.
+- Font licence texts downloaded from https://github.com/google/fonts (`ofl/<family>/OFL.txt`); each contains the SIL OFL 1.1 text. Stored in `assets/fonts/licenses/`. Cinzel and Alegreya (added for the `tale` style) came from the same repository, with their font files (`ofl/cinzel`, `ofl/alegreya`).
 - three.js r128: the vendored file's own header reads `SPDX-License-Identifier: MIT`, copyright 2010-2021 three.js Authors.

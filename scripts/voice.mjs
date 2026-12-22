@@ -65,8 +65,9 @@ function wordsFromAlignment(al, text) {
 // ---- providers: each returns { file (wav), words|null (relative to take start, seconds) }
 async function takeEleven(line) {
   const key = apiKey(); if (!key) throw new Error('ELEVENLABS_API_KEY not set (env var or <skill>/.env). Use --provider local to draft for free.');
-  if (!V.voiceId) throw new Error('story.json voice.voiceId is missing (pick one from the ElevenLabs voice library or the connector tool creative_list_voices).');
-  const url = `https://api.elevenlabs.io/v1/text-to-speech/${V.voiceId}/with-timestamps?output_format=mp3_44100_128`;
+  const voiceId = line.voiceId || V.voiceId;
+  if (!voiceId) throw new Error('story.json voice.voiceId (or lines[].voiceId) is missing (pick one from the ElevenLabs voice library or the connector tool creative_list_voices).');
+  const url = `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}/with-timestamps?output_format=mp3_44100_128`;
   const body = { text: line.text, model_id: V.model };
   if (V.stability != null) body.voice_settings = { stability: V.stability, similarity_boost: V.similarity ?? 0.75, style: V.style ?? 0 };
   const r = await fetch(url, { method: 'POST', headers: { 'xi-api-key': key, 'content-type': 'application/json' }, body: JSON.stringify(body) });
@@ -100,15 +101,16 @@ if (flag('estimate')) {
 }
 
 const D = story.duration, report = [], allWords = [], placed = [];
+const tag = (arr, line) => line.who ? arr.map((w) => ({ ...w, who: line.who })) : arr;   // speaker, for coloured captions
 for (let i = 0; i < lines.length; i++) {
   const line = lines[i]; if (!line.id) line.id = 'l' + (i + 1);
   const nextT = lines[i + 1] ? lines[i + 1].t - 0.12 : D - 0.1, room = Math.max(0.3, (line.end ?? nextT) - line.t);
   if (only && !only.includes(line.id) && provider !== 'silent' && existsSync(join(fitDir, line.id + '.wav')) && existsSync(join(fitDir, line.id + '.json'))) {
-    const m = JSON.parse(readFileSync(join(fitDir, line.id + '.json'), 'utf8')); placed.push({ file: join(fitDir, line.id + '.wav'), t: line.t }); allWords.push(...m.words.map((w) => ({ ...w, t0: w.t0 + line.t, t1: w.t1 + line.t }))); report.push({ id: line.id, kept: true }); continue;
+    const m = JSON.parse(readFileSync(join(fitDir, line.id + '.json'), 'utf8')); placed.push({ file: join(fitDir, line.id + '.wav'), t: line.t }); allWords.push(...tag(m.words.map((w) => ({ ...w, t0: w.t0 + line.t, t1: w.t1 + line.t })), line)); report.push({ id: line.id, kept: true }); continue;
   }
   if (provider === 'silent') {
     const nw = stripTags(line.text).split(' ').filter(Boolean).length, d = Math.min(room, nw / 2.5);
-    allWords.push(...estimateWords(line.text, line.t, line.t + d)); report.push({ id: line.id, start: line.t, dur: +d.toFixed(2), room: +room.toFixed(2), ok: true, provider }); continue;
+    allWords.push(...tag(estimateWords(line.text, line.t, line.t + d), line)); report.push({ id: line.id, start: line.t, dur: +d.toFixed(2), room: +room.toFixed(2), ok: true, provider }); continue;
   }
   const take = provider === 'eleven' ? await takeEleven(line) : provider === 'local' ? takeLocal(line) : takeFiles(line);
   // trim leading/trailing silence, measure
@@ -126,7 +128,7 @@ for (let i = 0; i < lines.length; i++) {
   if (take.words) { const mx = Math.max(...words.map((w) => w.t1)); if (mx > d + 0.5) words = estimateWords(line.text, 0, d); }
   writeFileSync(join(fitDir, line.id + '.json'), JSON.stringify({ words }));
   placed.push({ file: fit, t: line.t });
-  allWords.push(...words.map((w) => ({ ...w, t0: w.t0 + line.t, t1: w.t1 + line.t })));
+  allWords.push(...tag(words.map((w) => ({ ...w, t0: w.t0 + line.t, t1: w.t1 + line.t })), line));
   const over = d - room; report.push({ id: line.id, start: line.t, dur: +d.toFixed(2), room: +room.toFixed(2), tempo: +tempo.toFixed(2), ok: over <= 0.05, over: over > 0.05 ? +over.toFixed(2) : 0, provider, timings: take.words ? 'aligned' : 'estimated' });
   console.log(`${line.id}: ${d.toFixed(2)} s in a ${room.toFixed(2)} s window${tempo > 1.001 ? ` (sped up ${tempo.toFixed(2)}x)` : ''}${over > 0.05 ? `   !! ${over.toFixed(2)} s too long: shorten the line or move the next one` : ''}`);
 }
@@ -139,6 +141,6 @@ if (placed.length) {
   console.log('wrote ' + join(audioDir, 'voice.wav'));
 }
 const cs = story.captions || {};
-writeFileSync(join(dir, 'captions.json'), JSON.stringify({ style: cs.style || 'marker', rtl: !!cs.rtl, words: allWords.map((w) => ({ w: w.w, t0: +w.t0.toFixed(3), t1: +w.t1.toFixed(3) })) }, null, 1));
+writeFileSync(join(dir, 'captions.json'), JSON.stringify({ style: cs.style || 'marker', rtl: !!cs.rtl, words: allWords.map((w) => ({ w: w.w, t0: +w.t0.toFixed(3), t1: +w.t1.toFixed(3), ...(w.who ? { who: w.who } : {}) })) }, null, 1));
 writeFileSync(join(audioDir, 'voice.json'), JSON.stringify({ provider, report }, null, 1));
 console.log(`wrote captions.json (${allWords.length} words, style ${cs.style || 'marker'}). ${report.some((r) => r.over) ? 'SOME LINES OVERFLOW their window.' : 'All lines fit.'}`);

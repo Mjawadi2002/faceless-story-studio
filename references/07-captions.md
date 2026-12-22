@@ -10,6 +10,7 @@ Captions are drawn by `engine/lib/overlay.js` as an HTML layer **inside the rend
 | `pop` | uppercase heavy display font, words appear as they are spoken, the current word is amber | up to 3 | comedy, fast hooks |
 | `karaoke` | the whole line is shown dimmed; spoken words turn white, the current word amber | up to 8 | calm narration, long form |
 | `clean` | plain Outfit text with a soft shadow, no highlight | up to 9 | serious tone, subtitles |
+| `tale` | storybook: Alegreya serif in warm cream, the spoken word lights up in the speaker's colour, the speaker's name above in Cinzel small caps, narrator in italics | up to 7 | fantasy, adventure, drama with several voices (needs `speakers`, references/03) |
 
 Change a style without re-doing the voice: `node scripts/captions.mjs <story> --style pop`, then re-render.
 
@@ -21,7 +22,7 @@ Change a style without re-doing the voice: `node scripts/captions.mjs <story> --
 
 ## Fonts
 
-Display: **Bagel Fat One** (titles/pop), **Bricolage Grotesque**, **Funnel Display**; body **Outfit**; mono **JetBrains Mono**; Arabic **Noto Kufi Arabic**. All are Google Fonts families (all SIL OFL 1.1, see assets/fonts/LICENSES.md) and are bundled as `.woff2` in `assets/fonts/`. Licence text should accompany redistribution; see `assets/fonts/LICENSES.md` (it says what was and was not verified).
+Storybook: **Cinzel** (`tale` titles and speaker names) and **Alegreya** (`tale` captions), bundled as `.ttf` variable fonts. Display: **Bagel Fat One** (titles/pop), **Bricolage Grotesque**, **Funnel Display**; body **Outfit**; mono **JetBrains Mono**; Arabic **Noto Kufi Arabic**. All are Google Fonts families (all SIL OFL 1.1, see assets/fonts/LICENSES.md) and are bundled as `.woff2` in `assets/fonts/`. Licence text should accompany redistribution; see `assets/fonts/LICENSES.md` (it says what was and was not verified).
 
 ## Arabic and other right-to-left text
 

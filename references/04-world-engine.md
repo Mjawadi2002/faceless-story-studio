@@ -25,6 +25,10 @@ Preview in a browser: run any static file server at the skill root and open
 
 The page is created at the exact output size. In portrait the field of view is 54 degrees and the camera is pulled back by `portraitPull` (1.18); landscape uses 36 degrees. For a shot that needs a different frame in portrait, give the shot `pp` and `pl` (portrait position and look-at).
 
+## realm set: camp, flashback and road kit
+
+With `setOptions.camp` the realm set adds a night camp on the east meadow (campfire with light, two log seats, five bedrolls, the fifth in dark red). Anchors: `fire`, `camp1..camp4` (seated round the fire), `bed5` (kneeling by the fifth bedroll, use state `tend`), `stand1..stand4` (dawn line), `line1..line5` (five across, for a flashback), `q1..q4` (column across the bridge), `p1..p4` (on the scorched plain facing the fortress). Shots: `camp_beds camp_beds2 camp_wide camp_bran camp_two camp_fire camp_dawn camp_oswin camp_ilo camp_pack lineup corin_walk bridge_a bridge_b plain ilo_plain bran_plain`, all with portrait variants. Look `healer` (cream robe, dark red cape), prop `bedroll` (carry it with `attach`), pose `tend` (sitting on the ground, smoothing something).
+
 ## Adding a character look
 
 Fantasy looks ship ready: `witch`, `elf`, `knight`, `dwarf` (scale 0.74) and `devilking` (scale 1.6). Costume fields any look can use, all built from boxes: `hat` (`witch` `helm` `horned` `crown`, with `hatc` `band` `metal` `plume`), `ears: 'elf'`, `beard`, `cape`, `robe`, `armor`, `horns`, `glowEyes: true`, `weapon` (`staff` with `glow`, `bow`, `sword`, `axe`), `shield` with `shieldMark`. Weapons follow the arm in every pose; `cast` lights the staff orb.
