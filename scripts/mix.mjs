@@ -3,6 +3,7 @@
 //   node scripts/mix.mjs <story-dir>
 // story.json:  "music": { "mood": "warm|playful|tense|sad|none", "gain": 0.35, "file": "optional/your-track.mp3" }
 //              "sfx":   [ { "t": 3.2, "name": "door", "gain": 0.8 } ]     (names: node scripts/sfx.mjs list)
+//                       or { "t": 3.2, "file": "audio/sfx/my-recorded-or-generated.mp3", "gain": 0.8 }
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
@@ -26,7 +27,7 @@ let mi = -1;
 if (M.file) mi = add(resolve(dir, M.file));
 else if (M.mood && M.mood !== 'none') { const f = join(aud, 'music.wav'); writeFileSync(f, musicWav(M.mood, D + 1)); mi = add(f); }
 // sfx
-const si = sfx.map((s) => { const f = join(sfxDir, s.name + '.wav'); if (!existsSync(f)) writeFileSync(f, sfxWav(s.name)); return { i: add(f), s }; });
+const si = sfx.map((s) => { if (s.file) return { i: add(resolve(dir, s.file)), s }; const f = join(sfxDir, s.name + '.wav'); if (!existsSync(f)) writeFileSync(f, sfxWav(s.name)); return { i: add(f), s }; });
 const vi = hasVoice ? add(join(aud, 'voice.wav')) : -1;
 
 const lab = [];

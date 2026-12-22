@@ -27,6 +27,8 @@ The page is created at the exact output size. In portrait the field of view is 5
 
 ## Adding a character look
 
+Fantasy looks ship ready: `witch`, `elf`, `knight`, `dwarf` (scale 0.74) and `devilking` (scale 1.6). Costume fields any look can use, all built from boxes: `hat` (`witch` `helm` `horned` `crown`, with `hatc` `band` `metal` `plume`), `ears: 'elf'`, `beard`, `cape`, `robe`, `armor`, `horns`, `glowEyes: true`, `weapon` (`staff` with `glow`, `bow`, `sword`, `axe`), `shield` with `shieldMark`. Weapons follow the arm in every pose; `cast` lights the staff orb.
+
 Edit `engine/lib/looks.js`: copy a line of `LOOKS2`, change colours (hex), hair style (`bun`, `cap`, `curly`, `hijab`, `long`), scale. Use it in `cast.<id>.look`.
 
 ## Adding a prop

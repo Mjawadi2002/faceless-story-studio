@@ -13,3 +13,7 @@ Not bundled but used at run time if you install them: Node.js, ffmpeg, Chrome/Ch
 
 - Music and sound effects are synthesised by `scripts/sfx.mjs` from code, with no samples.
 - Voices from ElevenLabs are generated under **your** ElevenLabs account; check your plan's terms for commercial use before monetising videos.
+
+## Example media
+
+The MP4s attached to the releases contain audio generated with ElevenLabs on the author's account (narration voice "Odysseus", music and sound effects for `the-last-quest`). That audio is not part of this repository and is not covered by the MIT licence. Generate your own for your videos.

@@ -1,0 +1,82 @@
+{
+ "provider": "files",
+ "report": [
+  {
+   "id": "l1",
+   "start": 0.4,
+   "dur": 2.64,
+   "room": 2.83,
+   "tempo": 1,
+   "ok": true,
+   "over": 0,
+   "provider": "files",
+   "timings": "aligned"
+  },
+  {
+   "id": "l2",
+   "start": 3.35,
+   "dur": 2.21,
+   "room": 2.68,
+   "tempo": 1,
+   "ok": true,
+   "over": 0,
+   "provider": "files",
+   "timings": "aligned"
+  },
+  {
+   "id": "l3",
+   "start": 6.15,
+   "dur": 2.11,
+   "room": 2.48,
+   "tempo": 1,
+   "ok": true,
+   "over": 0,
+   "provider": "files",
+   "timings": "aligned"
+  },
+  {
+   "id": "l4",
+   "start": 8.75,
+   "dur": 2.11,
+   "room": 2.38,
+   "tempo": 1,
+   "ok": true,
+   "over": 0,
+   "provider": "files",
+   "timings": "aligned"
+  },
+  {
+   "id": "l5",
+   "start": 11.25,
+   "dur": 2.74,
+   "room": 2.73,
+   "tempo": 1.04,
+   "ok": true,
+   "over": 0,
+   "provider": "files",
+   "timings": "aligned"
+  },
+  {
+   "id": "l6",
+   "start": 14.1,
+   "dur": 2.54,
+   "room": 2.53,
+   "tempo": 1.04,
+   "ok": true,
+   "over": 0,
+   "provider": "files",
+   "timings": "aligned"
+  },
+  {
+   "id": "l7",
+   "start": 16.75,
+   "dur": 2.89,
+   "room": 3.15,
+   "tempo": 1,
+   "ok": true,
+   "over": 0,
+   "provider": "files",
+   "timings": "aligned"
+  }
+ ]
+}

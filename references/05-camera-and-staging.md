@@ -32,6 +32,9 @@ Rule: **change the picture every 3-4 seconds**; never hold the same framing for 
 | `forest` | path_start, path_end, fire, log1 log2 log3 (sit), tent, bridge, river_bank, clearing, edge_l, edge_r | wide fire tent bridge path top low far |
 | `souk` | entrance, exit, stall1..3, keeper1.., fountain, bench (sit), mid, far | wide stall1 stall2 stall3 fountain low top far |
 | `office` | door, desk1..desk4 (sit), boss_desk (sit), board, cooler, meeting1..4 (sit), mid, front | wide desks board boss meeting top low door |
+| `realm` | pose1..pose4 (hero close-up marks, left to right), m1..m4 (march end marks), path1, path2, bridge, village, gate (on the fortress steps, raised) | world world2 wide top witch witch2 elf elf2 knight knight2 dwarf dwarf2 march_low march_low2 march_wide gate gate_close |
+
+`realm` has its own dusk sky (purple fog) and a fortress whose gate glows, so `tod` around 0.5 reads best. Each hero close-up comes in a pair (`witch` then `witch2`, a slow push-in): put the two keys at the start and end of the beat. The pose marks are spread for four actors; hide the three you are not featuring during a close-up.
 
 If a name is wrong the renderer stops and prints the valid names.
 

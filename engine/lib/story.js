@@ -43,12 +43,12 @@ function boot(story,set,ctx){
   (story.acts||[]).forEach(o=>{(byWho[o.who]=byWho[o.who]||[]).push(o);});
   cast.forEach(a=>{
     const def=story.cast[a.id],p0=where(def.at||[0,0],a.id);
-    let cur={t:0,x:p0.x,z:p0.z,y:p0.sit?.08:0,yaw:def.yaw!=null?def.yaw*Math.PI/180:(p0.yaw||0),state:def.state||(p0.sit?'sit':'idle')};
+    let cur={t:0,x:p0.x,z:p0.z,y:p0.y!=null?p0.y:(p0.sit?.08:0),yaw:def.yaw!=null?def.yaw*Math.PI/180:(p0.yaw||0),state:def.state||(p0.sit?'sit':'idle')};
     a.keys.push(Object.assign({},cur));
     const hold=t=>{if(t>cur.t+1e-4){a.keys.push(Object.assign({},cur,{t}));}};
     (byWho[a.id]||[]).sort((x,y)=>x.t-y.t).forEach(o=>{
       if(o.hide!=null||o.show!=null){a.vis.push([o.t,o.show!=null?!!o.show:!o.hide]);}
-      if(o.at!=null){const p=where(o.at,a.id);hold(o.t);cur={t:o.t,x:p.x,z:p.z,y:p.sit?.08:0,yaw:o.yaw!=null?o.yaw*Math.PI/180:(p.yaw||cur.yaw),state:o.state||cur.state};a.keys.push(Object.assign({tp:true},cur));}
+      if(o.at!=null){const p=where(o.at,a.id);hold(o.t);cur={t:o.t,x:p.x,z:p.z,y:p.y!=null?p.y:(p.sit?.08:0),yaw:o.yaw!=null?o.yaw*Math.PI/180:(p.yaw||cur.yaw),state:o.state||cur.state};a.keys.push(Object.assign({tp:true},cur));}
       if(o.go!=null||o.sit!=null){
         const tgt=where(o.go!=null?o.go:o.sit,a.id),sit=o.sit!=null||tgt.sit;
         hold(o.t);

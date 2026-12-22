@@ -28,7 +28,7 @@ Ask or infer: premise, format (Short, long, or both), language, set, cast, voice
 
 ### 2. Scaffold
 `node scripts/new-story.mjs <slug> --set <set>` then edit `stories/<slug>/story.json`.
-Sets: `coffee-shop`, `street`, `bedroom`, `forest`, `souk`, `office` (anchors and shots in `references/05`).
+Sets: `coffee-shop`, `street`, `bedroom`, `forest`, `souk`, `office`, `realm` (fantasy) (anchors and shots in `references/05`).
 
 ### 3. Write the story
 Fill `story.json` following `references/03-script-format.md`: cast, acts, props, emotes, camera, titles, lines, music, sfx. Tick `templates/script-checklist.md`. Keep lines under 12 words; change the picture every 3-4 s; one hero, one want.

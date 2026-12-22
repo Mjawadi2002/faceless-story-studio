@@ -43,7 +43,12 @@ If Claude has the ElevenLabs connector, it can generate each line with `creative
 
 - `music.mood`: `warm` `playful` `tense` `sad` (synthesised in `scripts/sfx.mjs`, no samples, royalty-free because it is generated here), or `music.file` to use your own track that you have the rights to.
 - `sfx[]`: `pop click chime bell coin magic whoosh thud knock door gasp sad riser boom sip step`. List them: `node scripts/sfx.mjs list`.
+- `sfx[]` also takes `"file"` instead of `"name"`: a recorded or generated clip (for example an ElevenLabs sound effect saved to `audio/sfx/`), path relative to the story folder.
 - Rule: every sfx lands on a visible action; at most one every 2 s.
+
+### When the synth is not good enough
+
+The built-in synth music and sfx are fine for cosy slice-of-life drafts. For a cinematic piece (trailer, fantasy, drama) they sound cheap; use real audio instead. With the ElevenLabs connector: one music cue (`eleven_music_v2_5`, `instrumental: true`, describe the arc second by second) and a few sound effects (`eleven_text_to_sound_v3`, one per visible action, "close up, no music" in the prompt). A music generation can come back longer than asked (a 20 s request returned 52 s in `examples/the-last-quest`): measure the level every 0.5 s and cut the parts you need with ffmpeg, as the README in that example shows. Check the cost estimate first; it is your credits.
 
 ## The mix (`scripts/mix.mjs`)
 

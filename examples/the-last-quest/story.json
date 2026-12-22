@@ -1,0 +1,325 @@
+{
+  "title": "The Last Quest",
+  "slug": "the-last-quest",
+  "fps": 30,
+  "duration": 20,
+  "set": "realm",
+  "tod": 0.52,
+  "handle": "",
+  "fades": {
+    "in": 0.3,
+    "out": 0.7
+  },
+  "cast": {
+    "witch": {
+      "look": "witch",
+      "at": "pose1",
+      "state": "stand"
+    },
+    "elf": {
+      "look": "elf",
+      "at": "pose2",
+      "state": "stand"
+    },
+    "knight": {
+      "look": "knight",
+      "at": "pose3",
+      "state": "stand"
+    },
+    "dwarf": {
+      "look": "dwarf",
+      "at": "pose4",
+      "state": "stand"
+    },
+    "king": {
+      "look": "devilking",
+      "at": "gate",
+      "state": "stand"
+    }
+  },
+  "acts": [
+    {
+      "who": "elf",
+      "t": 3.2,
+      "hide": true
+    },
+    {
+      "who": "knight",
+      "t": 3.2,
+      "hide": true
+    },
+    {
+      "who": "dwarf",
+      "t": 3.2,
+      "hide": true
+    },
+    {
+      "who": "witch",
+      "t": 3.2,
+      "state": "cast"
+    },
+    {
+      "who": "witch",
+      "t": 6,
+      "hide": true
+    },
+    {
+      "who": "witch",
+      "t": 6,
+      "state": "stand"
+    },
+    {
+      "who": "elf",
+      "t": 6,
+      "show": true
+    },
+    {
+      "who": "elf",
+      "t": 6,
+      "face": 55
+    },
+    {
+      "who": "elf",
+      "t": 6,
+      "state": "aim"
+    },
+    {
+      "who": "elf",
+      "t": 8.6,
+      "hide": true
+    },
+    {
+      "who": "elf",
+      "t": 8.6,
+      "state": "stand"
+    },
+    {
+      "who": "knight",
+      "t": 8.6,
+      "show": true
+    },
+    {
+      "who": "knight",
+      "t": 8.6,
+      "state": "raise"
+    },
+    {
+      "who": "knight",
+      "t": 11.2,
+      "hide": true
+    },
+    {
+      "who": "knight",
+      "t": 11.2,
+      "state": "stand"
+    },
+    {
+      "who": "dwarf",
+      "t": 11.2,
+      "show": true
+    },
+    {
+      "who": "witch",
+      "t": 13.8,
+      "show": true
+    },
+    {
+      "who": "elf",
+      "t": 13.8,
+      "show": true
+    },
+    {
+      "who": "knight",
+      "t": 13.8,
+      "show": true
+    },
+    {
+      "who": "witch",
+      "t": 13.8,
+      "go": "m1",
+      "move": "march",
+      "speed": 2.6
+    },
+    {
+      "who": "elf",
+      "t": 13.8,
+      "go": "m2",
+      "move": "march",
+      "speed": 2.6
+    },
+    {
+      "who": "knight",
+      "t": 13.8,
+      "go": "m3",
+      "move": "march",
+      "speed": 2.6
+    },
+    {
+      "who": "dwarf",
+      "t": 13.8,
+      "go": "m4",
+      "move": "march",
+      "speed": 2.6
+    },
+    {
+      "who": "king",
+      "t": 16.9,
+      "state": "menace"
+    },
+    {
+      "who": "dwarf",
+      "t": 11.2,
+      "face": 28
+    }
+  ],
+  "camera": [
+    {
+      "t": 0,
+      "shot": "world"
+    },
+    {
+      "t": 3.17,
+      "shot": "world2"
+    },
+    {
+      "t": 3.2,
+      "shot": "witch"
+    },
+    {
+      "t": 5.97,
+      "shot": "witch2"
+    },
+    {
+      "t": 6,
+      "shot": "elf"
+    },
+    {
+      "t": 8.57,
+      "shot": "elf2"
+    },
+    {
+      "t": 8.6,
+      "shot": "knight"
+    },
+    {
+      "t": 11.17,
+      "shot": "knight2"
+    },
+    {
+      "t": 11.2,
+      "shot": "dwarf"
+    },
+    {
+      "t": 13.77,
+      "shot": "dwarf2"
+    },
+    {
+      "t": 13.8,
+      "shot": "march_low"
+    },
+    {
+      "t": 16.57,
+      "shot": "march_low2"
+    },
+    {
+      "t": 16.6,
+      "shot": "gate"
+    },
+    {
+      "t": 18.4,
+      "shot": "gate_close",
+      "ease": "out"
+    },
+    {
+      "t": 20,
+      "shot": "gate_close"
+    }
+  ],
+  "shake": [
+    {
+      "t": 16.9,
+      "d": 0.6,
+      "amp": 0.12
+    }
+  ],
+  "titles": [
+    {
+      "t0": 18.5,
+      "t1": 20.2,
+      "text": "The Last *Quest*",
+      "sub": "Episode 1",
+      "y": 20
+    }
+  ],
+  "voice": {
+    "provider": "files",
+    "voiceId": "Rpo5yqwevu9mpmLTOzyY",
+    "model": "eleven_v4"
+  },
+  "captions": {
+    "style": "marker"
+  },
+  "lines": [
+    {
+      "id": "l1",
+      "t": 0.4,
+      "text": "[low, ominous] The world is falling to shadow."
+    },
+    {
+      "id": "l2",
+      "t": 3.35,
+      "text": "A witch who speaks to fire."
+    },
+    {
+      "id": "l3",
+      "t": 6.15,
+      "text": "An elf who never misses."
+    },
+    {
+      "id": "l4",
+      "t": 8.75,
+      "text": "A knight who never kneels."
+    },
+    {
+      "id": "l5",
+      "t": 11.25,
+      "text": "And a dwarf, too stubborn to die."
+    },
+    {
+      "id": "l6",
+      "t": 14.1,
+      "text": "Four strangers. One road."
+    },
+    {
+      "id": "l7",
+      "t": 16.75,
+      "text": "[menacing] And one king who must fall."
+    }
+  ],
+  "music": {
+    "file": "audio/music-edit.wav",
+    "gain": 0.55
+  },
+  "sfx": [
+    {
+      "t": 3.25,
+      "file": "audio/sfx/staff.mp3",
+      "gain": 0.55
+    },
+    {
+      "t": 6.05,
+      "file": "audio/sfx/bow.mp3",
+      "gain": 0.6
+    },
+    {
+      "t": 8.62,
+      "file": "audio/sfx/sword.mp3",
+      "gain": 0.6
+    },
+    {
+      "t": 16.6,
+      "file": "audio/sfx/impact.mp3",
+      "gain": 0.85
+    }
+  ]
+}

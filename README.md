@@ -11,16 +11,23 @@ The look is a small voxel 3D diorama with a scripted camera and sticker-style ca
 </p>
 <p align="center"><sub>First 14 seconds of <code>examples/the-last-bean</code>, rendered by this repo (local draft voice, so the GIFs are silent). Full MP4s: see the <a href="../../releases">Releases</a>.</sub></p>
 
+<p align="center">
+  <img src="docs/quest-9x16.gif" alt="9:16 preview of the fantasy example" height="420">
+  &nbsp;&nbsp;
+  <img src="docs/quest-16x9.gif" alt="16:9 preview of the fantasy example" height="236">
+</p>
+<p align="center"><sub><code>examples/the-last-quest</code>: a 20 s fantasy intro in the <code>realm</code> set with an ElevenLabs narrator, music and sound effects. GIFs are silent; the MP4s with sound are in the <a href="../../releases">Releases</a>.</sub></p>
+
 ## What you get
 
-- **A voxel world engine** with six sets (below), 16 character looks, 21 hand props and 8 emote icons. Fully deterministic: the same script always draws the same frame.
+- **A voxel world engine** with seven sets (below), 21 character looks (including a witch, elf, knight, dwarf and a Devil King), 21 hand props and 8 emote icons. Fully deterministic: the same script always draws the same frame.
 - **Voice-over** from ElevenLabs (with exact word timings for the captions), a free Windows draft voice, your own recorded takes, or silence while you block the story out.
 - **Four caption styles** (`marker`, `pop`, `karaoke`, `clean`) burned into the picture, right-to-left text supported, plus `.srt`/`.vtt` files for YouTube.
-- **Music and sound effects** synthesised in Node (no samples, nothing to license), ducked under the voice and normalised to -14 LUFS.
+- **Music and sound effects** synthesised in Node (no samples, nothing to license) for quick drafts, or your own / ElevenLabs-generated music and effect files for cinematic pieces; ducked under the voice and normalised to -14 LUFS.
 - **A checked export**: `assemble.mjs` verifies size, codec, pixel format and duration with ffprobe.
 - **A guided workflow** in `SKILL.md` that Claude follows step by step, with two approval gates (the story brief, and any ElevenLabs spend), plus 11 reference guides.
 
-![The six sets](docs/sets.png)
+![The seven sets](docs/sets.png)
 
 ## Install
 
@@ -60,7 +67,7 @@ node scripts/render.mjs   stories/my-story --aspect both
 node scripts/assemble.mjs stories/my-story                                               # out/my-story-9x16.mp4 + -16x9.mp4
 ```
 
-A finished example lives in [`examples/the-last-bean`](examples/the-last-bean): open its `story.json` to see how a story is written.
+Two finished examples: [`examples/the-last-bean`](examples/the-last-bean) (slice of life) and [`examples/the-last-quest`](examples/the-last-quest) (fantasy, with a README on how its ElevenLabs audio was made). Open a `story.json` to see how a story is written.
 
 ## ElevenLabs voice
 
@@ -85,7 +92,7 @@ story.json ──► engine/world.html (three.js, headless Chrome) ──► fra
 | `scripts/` | `render`, `voice`, `captions`, `mix`, `sfx`, `assemble`, `doctor`, `new-story` |
 | `templates/` | story template, brief, script checklist, shot list, thumbnail and YouTube metadata sheets |
 | `assets/` | fonts (SIL OFL, licences included), palettes, caption presets |
-| `examples/` | `the-last-bean` |
+| `examples/` | `the-last-bean` (slice of life, draft voice), `the-last-quest` (fantasy, ElevenLabs voice + music + effects) |
 
 ## Honest limits
 

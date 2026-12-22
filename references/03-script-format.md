@@ -11,7 +11,7 @@ Scaffold one: `node scripts/new-story.mjs <slug> --set coffee-shop` (creates `st
 | `title`, `slug` | `slug` names the output files (`out/<slug>-9x16.mp4`) |
 | `fps` | 30 |
 | `duration` | seconds. `assemble.mjs` checks the final file against it |
-| `set` | `coffee-shop` · `street` · `bedroom` · `forest` · `souk` · `office` |
+| `set` | `coffee-shop` · `street` · `bedroom` · `forest` · `souk` · `office` · `realm` |
 | `setOptions` | per-set options, e.g. coffee-shop `{name, sub, board:[[item,price],...]}`, street `{shops:[3 names]}`, souk `{stalls:[3 names]}` |
 | `tod` | time of day: a number or keys `[[t, value], ...]`. **0 = bright day, 0.33 = golden afternoon, 0.67 = dusk, 1 = night** (smoothly blended between) |
 | `handle` | small channel tag shown top-right (`"@yourchannel"`); omit for none |
@@ -36,7 +36,8 @@ Scaffold one: `node scripts/new-story.mjs <slug> --set coffee-shop` (creates `st
 | `go` | walk to an anchor (smooth path, `via` = waypoints, `speed` units/s, `"run": true` to run) |
 | `sit` | sit at a seat anchor (e.g. `t3.L`) |
 | `stand` | leave the seat |
-| `state` | pose: `idle walk run sit sip make type hand carry chat wave point cheer think sad sleep` |
+| `state` | pose: `idle walk run sit sip make type hand carry chat wave point cheer think sad sleep`, plus for fantasy casts `stand cast aim raise march menace` |
+| `move` | how `go` travels: `walk` (default), `run`, or `march` (slower, heavier step) |
 | `face` | turn towards an anchor, an angle in degrees, or **another actor's id** |
 | `at` | teleport to an anchor at that time |
 | `hide: true` / `show: true` | make an actor disappear/appear |
@@ -84,6 +85,7 @@ Consecutive keys are **interpolated**, so a long gap between two different shots
 ```json
 "music": { "mood": "warm", "gain": 0.3 },            // moods: warm playful tense sad none, or "file": "path.mp3"
 "sfx":   [ { "t": 0.8, "name": "door", "gain": 0.7 } ]  // names: node scripts/sfx.mjs list
+//   or  { "t": 3.25, "file": "audio/sfx/staff.mp3", "gain": 0.55 }  // a recorded or generated file, path relative to the story folder
 ```
 
 ## Validate before you render
