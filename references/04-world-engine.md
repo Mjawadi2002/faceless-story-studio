@@ -11,11 +11,15 @@
 | `lib/voxel.js` | `window.VX`: box builder `Bld`, colour constants `K`, `makeChar` + `pose` (the character and its 16 states) |
 | `lib/looks.js` | named character looks, `resolveLook()` |
 | `lib/stage.js` | renderer, lights, shadows, fog, time of day, camera keys (`camAt`) with portrait/landscape field of view |
+| `lib/pix.js` | `window.PX`: procedural pixel textures (all drawn in code), pixel skins and faces for `px:true` looks, block materials and `PX.BlockWorld` for blocky sets |
+| `lib/mobs.js` | blocky animals (wolf, pony, deer, rabbit, raven, owl) on the same rig as people |
+| `lib/pbr.js` | physically based materials, normal and roughness maps, skin translucency, soft shadows (on with `look: "cinematic"` or `pbr`) |
+| `lib/fx.js` | action effects from `story.fx` (arrows, bolts, smoke, rings, shields, sparks, flashes) |
 | `lib/props.js` | `Props.make(kind)` hand props, `Props.emote(kind)` emote icons (canvas drawn) |
 | `lib/kit.js` | furniture helpers used by the sets: chair, table, plant, tree, pine, rock, lampPost, bench, pendant, crate, window, rug, awning |
 | `lib/story.js` | `StoryBoot`: story.json -> tracks -> `seek(t)` |
 | `lib/overlay.js` + `.css` | captions, title cards, end card, fades, handle chip, progress bar (HTML over the canvas) |
-| `sets/*.js` | the six starter locations. Each registers `SETS['name'] = function(ctx){...}` and returns `{anchors, shots, ...}` |
+| `sets/*.js` | the starter locations plus the blocky sets `spire`, `throne`, `showcase`, `stage`. Each registers `SETS['name'] = function(ctx){...}` and returns `{anchors, shots, ...}` |
 | `world.html` | glue. Without `film=1` it is also a **browser preview**: open it, Space plays, arrow keys scrub |
 
 Preview in a browser: run any static file server at the skill root and open
@@ -38,6 +42,10 @@ Edit `engine/lib/looks.js`: copy a line of `LOOKS2`, change colours (hex), hair 
 ## Adding a prop
 
 In `engine/lib/props.js`, add a case to `Props.make(kind)` built from `Bld` boxes. Keep props about 0.3 units big; the story scales them with `scale`.
+
+## The pixel-voxel look
+
+See `references/11-pixel-look.md`: how to switch it on, pixel looks, animals, block types, effects, per-shot light and the `quest` captions.
 
 ## Adding a set
 

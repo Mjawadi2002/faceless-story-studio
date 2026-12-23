@@ -33,11 +33,13 @@ const vi = hasVoice ? add(join(aud, 'voice.wav')) : -1;
 const lab = [];
 if (mi >= 0) graph.push(`[${mi}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=${M.gain},atrim=0:${D},apad=whole_dur=${D}[mus]`);
 si.forEach(({ i, s }, k) => graph.push(`[${i}:a]aformat=sample_rates=44100:channel_layouts=stereo,volume=${s.gain ?? 0.8},${s.dur ? `atrim=0:${s.dur},afade=t=out:st=${Math.max(0, s.dur - 0.8)}:d=0.8,` : ''}adelay=${Math.round(s.t * 1000)}:all=1[s${k}]`));
-if (vi >= 0) graph.push(`[${vi}:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[v1][v2]`);
+const DS = story.duckSfx && vi >= 0 && si.length ? Object.assign({ threshold: 0.02, ratio: 6 }, story.duckSfx) : null;
+if (vi >= 0) graph.push(`[${vi}:a]aformat=sample_rates=44100:channel_layouts=stereo,asplit=${DS ? 3 : 2}[v1][v2]${DS ? '[v3]' : ''}`);
 let musLabel = null;
 if (mi >= 0) { if (vi >= 0) { graph.push('[mus][v1]sidechaincompress=threshold=0.02:ratio=12:attack=15:release=350[md]'); musLabel = '[md]'; } else musLabel = '[mus]'; lab.push(musLabel); }
 if (vi >= 0) lab.push('[v2]');
-si.forEach((_, k) => lab.push(`[s${k}]`));
+if (DS) { graph.push(`${si.map((_, k) => `[s${k}]`).join('')}amix=inputs=${si.length}:normalize=0:duration=longest[sbus]`); graph.push(`[sbus][v3]sidechaincompress=threshold=${DS.threshold}:ratio=${DS.ratio}:attack=10:release=300[sd]`); lab.push('[sd]'); }
+else si.forEach((_, k) => lab.push(`[s${k}]`));
 if (!lab.length) { console.error('Nothing to mix: no voice, no music, no sfx.'); process.exit(2); }
 graph.push(`${lab.join('')}amix=inputs=${lab.length}:normalize=0:duration=longest,apad=whole_dur=${D},atrim=0:${D}[pre]`);
 const base = [...inputs, '-filter_complex', graph.join(';'), '-map', '[pre]'];

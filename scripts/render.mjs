@@ -2,7 +2,7 @@
 // Renders a story to a silent MP4 (picture + captions overlay) by driving engine/world.html in headless Chrome.
 // No npm dependencies: Node 22+ (global WebSocket + fetch), Chrome, ffmpeg on PATH.  Pattern from Tawelti marketing/hero-film/render.mjs.
 //
-//   node scripts/render.mjs <story-dir> [--aspect 9x16|16x9|both] [--stills 1,5,12] [--scale 0.5] [--nocaps] [--out <dir>]
+//   node scripts/render.mjs <story-dir> [--aspect 9x16|16x9|both] [--stills 1,5,12] [--scale 0.5] [--nocaps] [--out <dir>] [--range f0:f1]
 //
 // <story-dir> contains story.json (and, once voice.mjs ran, captions.json). Output: <story-dir>/out/<slug>-<aspect>.silent.mp4
 // Sizes: 9x16 = 1080x1920, 16x9 = 1920x1080 (times --scale). One render at a time (lock file).
@@ -126,11 +126,12 @@ try {
       for (const s of stillsArg.split(',')) { const t = Number(s); const f = join(dir, `${slug}-${asp}-t${String(t).replace('.', '_')}.png`); await writeFile(f, await page.shot(t, 'png')); console.log('still', f); }
       await closePage(); continue;
     }
-    const out = join(outDir, `${slug}-${asp}.silent.mp4`);
+    const rng = opt('range', null) ? opt('range', null).split(':').map(Number) : null; /* frame range f0:f1 (end exclusive), for re-rendering one shot to splice */
+    const out = rng ? join(outDir, `${slug}-${asp}.range-${rng[0]}-${rng[1]}.mp4`) : join(outDir, `${slug}-${asp}.silent.mp4`);
     const enc = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'mjpeg', '-i', '-',
       '-vf', 'scale=in_range=pc:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-profile:v', 'high', '-r', String(fps), '-movflags', '+faststart', '-an', out], { stdio: ['pipe', 'inherit', 'inherit'] });
     const total = Math.round(duration * fps), t0 = Date.now(); let tiny = 0;
-    for (let f = 0; f < total; f++) {
+    for (let f = rng ? rng[0] : 0; f < (rng ? Math.min(rng[1], total) : total); f++) {
       const buf = await page.shot(f / fps);
       tiny = buf.length < (W * H) / 60 ? tiny + 1 : 0; /* a fade from/to black is normal; a whole second of empty frames means GL was lost or the disk is full */
       if (tiny > fps) { console.error(`frames ${f - tiny + 1}..${f} are blank (${buf.length} bytes): GL lost or disk full?`); enc.stdin.destroy(); await cleanup(1); }

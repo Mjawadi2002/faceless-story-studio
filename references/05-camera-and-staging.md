@@ -36,6 +36,17 @@ Rule: **change the picture every 3-4 seconds**; never hold the same framing for 
 
 `realm` has its own dusk sky (purple fog) and a fortress whose gate glows, so `tod` around 0.5 reads best. Each hero close-up comes in a pair (`witch` then `witch2`, a slow push-in): put the two keys at the start and end of the beat. The pose marks are spread for four actors; hide the three you are not featuring during a close-up.
 
+### Blocky sets (pixel-voxel look, `references/11`)
+
+| Set | Anchors | Shots |
+|---|---|---|
+| `spire` | pose1..pose4 (hero marks), m1..m4, road1, road2, bridge, fire, c1..c4 (sit round the fire), fifth (the empty fifth stool, sit), table, cook, stand1..stand4, bell0..bell9 (by the lantern posts), p1..p4 (the plain), gate, door (raised, on the fortress steps), f1..f4 (on the steps), a1..a5, pony, rabbit1, owl1, deer1, raven1, wolf1, wolf2, stump, firev | world world2 wide top road road_low spire spire_close camp_wide camp_table camp_fire camp_empty camp_two bowl props tents ruins bridge_s behind cover aerial vista flash1 flash2 flash3 cu_vera cu_sael cu_brokk cu_edric (each with an `_s` standing variant) hero1..hero4 crown crown2 gate |
+| `throne` | throne (sit, on the dais), dais, hall1, hall2, k1, k2 | hall throne |
+| `showcase` | a1..a5, s1 | line turn close |
+| `stage` | a1..a5, l1..l3, s1 | sheet three single close |
+
+`spire` options (`setOptions`): `fireFrom` (the campfire lights at t), `flare` [t, ...] (fire flares), `fifthBowlUntil`, `bowlsAt`, `starsFrom`, `firefliesFrom`, `firefliesUntil`, `spireGlow` (0..1), `doorGlow` (0..1), `doorOffAt`, `crownFrom` (the crown ignites), `collapse` [t, ...] (the fortress steps shake and blocks fall), `bells` (iron bells on the lantern posts, `{wave: [t0, ...]}` makes them swing), `bloodMoon`, `fogNear`, `fogFar`. Camera keys can also follow an actor: `{"follow": "sael", "off": [2.1, 1.2, -1.15], "ly": 1.45, "fov": 40}` (`off` in world axes, `ly` look height).
+
 If a name is wrong the renderer stops and prints the valid names.
 
 ## Time of day and mood

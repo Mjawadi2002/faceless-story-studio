@@ -94,6 +94,10 @@ Consecutive keys are **interpolated**, so a long gap between two different shots
 //   add "dur": 13.6 to cut a long file (an ambience bed) with a 0.8 s fade-out
 ```
 
+## Pixel-voxel look keys
+
+`look`, `pbr`, `fx`, `light`, `rim`, `bloom`, `ramp`, `talk`, `handheld`, `dust`, `noDust`, `duckSfx`, the act fields `glide`, `mv`, `hop`, `back`, `y`, camera keys with `follow`/`off`/`ly`, and the `quest` caption style are described in `references/11-pixel-look.md`.
+
 ## Validate before you render
 
 1. `node scripts/render.mjs <story> --aspect 9x16 --stills 1,8,15 --scale 0.5` (about 20 s, free) and look at the PNGs in `out/stills/`.

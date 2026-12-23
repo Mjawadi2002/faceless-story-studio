@@ -53,3 +53,19 @@
 .ov-card.tale .h em{color:#E8C77A}
 .ov-card.tale .k{font-family:Cinzel,serif;font-weight:700;letter-spacing:.4em;background:none;border:0;color:#E8C77A;font-size:calc(var(--u)*30);padding:0 0 .5em .4em;text-shadow:0 0 calc(var(--u)*18) rgba(0,0,0,.9)}
 .ov-card.tale .s{font-family:Alegreya,Georgia,serif;font-style:italic;font-weight:500;background:none;border:0;color:#F4EBD8;font-size:calc(var(--u)*44);padding:.5em 0 0;border-top:calc(var(--u)*2) solid rgba(232,199,122,.75);border-radius:0;text-shadow:0 0 calc(var(--u)*20) rgba(0,0,0,.95)}
+
+/* quest: adventure captions. Carved Cinzel Black capitals in parchment, dark outline and a cast shadow,
+   the spoken word lit with a metallic gradient of the speaker colour (--sc), name between gold rules, narrator in storybook italics. */
+.ov-cap.s-quest{flex-direction:column;gap:calc(.12*var(--fs));line-height:1.06}
+.s-quest .ov-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.05em calc(.27*var(--fs));max-width:90%}
+.s-quest .ov-name{display:flex;align-items:center;gap:.7em;font-family:Cinzel,serif;font-weight:800;font-size:calc(var(--fs)*.32);letter-spacing:.42em;padding-left:.42em;color:var(--sc,#E8C77A);
+  text-shadow:0 .08em 0 rgba(10,5,2,.9),0 0 .45em rgba(0,0,0,.9)}
+.s-quest .ov-name::before,.s-quest .ov-name::after{content:"";width:2.4em;height:.11em;border-radius:.1em;background:linear-gradient(90deg,rgba(232,199,122,0),#E8C77A);box-shadow:0 .06em .2em rgba(0,0,0,.8)}
+.s-quest .ov-name::after{background:linear-gradient(270deg,rgba(232,199,122,0),#E8C77A)}
+.s-quest .ov-w{display:inline-block;font-family:Cinzel,serif;font-weight:900;letter-spacing:.015em;color:#F6ECD6;opacity:.74;
+  -webkit-text-stroke:calc(var(--fs)*.05) #1A0E06;paint-order:stroke fill;
+  filter:drop-shadow(0 calc(var(--fs)*.055) 0 #0F0703) drop-shadow(0 0 calc(var(--fs)*.16) rgba(0,0,0,.75))}
+.s-quest .ov-w.on{opacity:1}
+.s-quest .ov-w.cur{color:var(--sc,#E8C77A);filter:drop-shadow(0 calc(var(--fs)*.055) 0 #0F0703) drop-shadow(0 0 calc(var(--fs)*.12) rgba(0,0,0,.8)) drop-shadow(0 0 calc(var(--fs)*.3) rgba(255,220,150,.18))}
+.s-quest.narr .ov-w{font-family:Alegreya,Georgia,serif;font-style:italic;font-weight:800;letter-spacing:0;font-size:1.08em;-webkit-text-stroke:calc(var(--fs)*.04) #1A0E06}
+.s-quest.narr .ov-w.cur{color:#F2C766}
