@@ -21,8 +21,19 @@ node scripts/assemble.mjs <story>                        # out/<slug>-9x16.mp4 a
 | `--scale 0.5` | half size for drafts (stills and video) |
 | `--nocaps` | no caption/title overlay (for thumbnails, or to composite captions elsewhere) |
 | `--out dir` | different output folder |
+| `--range f0:f1` | render only frames f0 to f1-1 into `out/<slug>-<aspect>.range-f0-f1.mp4`, to fix one shot without re-rendering the episode |
 
 It renders **one video at a time** (a lock file in the temp folder stops two renders fighting over the GPU/software renderer). Speed on the build machine (software GL, no GPU): about 3-4 minutes per aspect for a 25 s, 30 fps story.
+
+## Fixing one shot without a full re-render
+
+A slow look (`references/11`) can take hours per episode, so fix shots one at a time:
+
+1. Find the bad shot from stills and note its frame range (frame = seconds x 30).
+2. Fix `story.json`, check the shot again with `--stills`.
+3. `node scripts/render.mjs <story> --aspect 9x16 --range 525:600` (same `--scale` as the full render).
+4. Splice the range into the silent video with ffmpeg `trim` + `concat` (frame-exact), then re-run `assemble.mjs`.
+5. Look at the frames on both sides of every cut.
 
 ## Output spec
 
@@ -41,7 +52,7 @@ It renders **one video at a time** (a lock file in the temp folder stops two ren
 1. `assemble.mjs` says OK for both files.
 2. Watch the first 3 seconds and the last 3 seconds in a player, with sound.
 3. Captions: inside the safe area, no clipped words, highlight on the spoken word.
-4. Loudness: mix.mjs reported about -14 LUFS.
+4. Loudness: mix.mjs reported about -14 LUFS. AAC encoding can push true peaks above -1 dBFS: measure the final file (`ffmpeg -i f.mp4 -af ebur128=peak=true -f null -`) and, if needed, re-encode the audio with `volume=-0.5dB,alimiter=limit=0.78` at 192 kbps.
 5. Open a still in both aspects at the turn of the story: is the key prop visible?
 6. File size: a 25 s story is about 15 MB per aspect at the default quality, far below upload limits.
 

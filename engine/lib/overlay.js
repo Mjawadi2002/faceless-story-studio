@@ -4,7 +4,7 @@
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const back=x=>{x=clamp(x,0,1)-1;return 1+2.9*x*x*x+1.9*x*x;};
 const smooth=x=>{x=clamp(x,0,1);return x*x*x*(x*(x*6-15)+10);};
-const MAXW={pop:3,marker:5,karaoke:8,clean:9,tale:7};
+const MAXW={pop:3,marker:5,karaoke:8,clean:9,tale:7,quest:5};
 const O={};
 O.init=function(story,caps,W,H){
   const root=document.getElementById('ov');root.innerHTML='';
@@ -20,7 +20,10 @@ O.init=function(story,caps,W,H){
     const max=cs.maxWords||MAXW[O.style]||5;let cur=[];
     caps.words.forEach((w,i)=>{
       cur.push(w);const nx=caps.words[i+1];
-      const end=/[.!?؟…:;]$/.test(w.w)||(/[,،]$/.test(w.w)&&cur.length>=2)||cur.length>=max||!nx||(nx.t0-w.t1>.45)||(nx.who!==w.who);   /* a new speaker always starts a new phrase */
+      /* words left in this sentence after w: don't strand 1-2 of them on their own screen */
+      let left=0;for(let j=i+1;j<caps.words.length;j++){const a=caps.words[j];if(a.who!==w.who||a.t0-caps.words[j-1].t1>.45)break;left++;if(/[.!?؟…:;]$/.test(a.w))break;}
+      const full=cur.length>=max&&!(left>0&&left<=2&&cur.length+left<=max+2);
+      const end=/[.!?؟…:;]$/.test(w.w)||(/[,،]$/.test(w.w)&&cur.length>=2)||full||!nx||(nx.t0-w.t1>.45)||(nx.who!==w.who);   /* a new speaker always starts a new phrase */
       if(end){O.phr.push({t0:cur[0].t0,t1:cur[cur.length-1].t1,words:cur,who:w.who});cur=[];}
     });
   }
@@ -49,7 +52,7 @@ O.update=function(t){
     O.curPhrase=pi;O.capEl.innerHTML='';O.ws=[];
     if(pi>=0){
       const ph=O.phr[pi],sp=(O.story.speakers||{})[ph.who]||null;let host=O.capEl;
-      if(O.style==='tale'){
+      if(O.style==='tale'||O.style==='quest'){
         O.capEl.classList.toggle('narr',!sp||!!sp.narrator);O.capEl.style.setProperty('--sc',(sp&&sp.color)||'#E8C77A');
         if(sp&&sp.name&&!sp.narrator){const n=document.createElement('div');n.className='ov-name';n.textContent=sp.name;O.capEl.appendChild(n);}
         host=document.createElement('div');host.className='ov-row';O.capEl.appendChild(host);
@@ -64,7 +67,8 @@ O.update=function(t){
     O.ws.forEach(({w,s})=>{
       const live=t>=w.t0&&t<w.t1+.02,past=t>=w.t1+.02,on=t>=w.t0;
       s.className='ov-w'+(on?' on':'')+(live?' cur':'')+(past?' past':'');
-      if(O.style==='pop'&&live){s.style.transform='scale('+(1+.16*back((t-w.t0)/.12)).toFixed(3)+')';}else s.style.transform='';
+      if(O.style==='quest'&&live){s.style.transform='translateY('+(-.04*(1-clamp((t-w.t0)/.16,0,1))).toFixed(3)+'em) scale('+(1+.09*(1-clamp((t-w.t0)/.2,0,1))*back(clamp((t-w.t0)/.08,0,1))).toFixed(3)+')';}
+      else if(O.style==='pop'&&live){s.style.transform='scale('+(1+.16*back((t-w.t0)/.12)).toFixed(3)+')';}else s.style.transform='';
     });
   }else O.capEl.style.opacity='0';
   /* title cards */

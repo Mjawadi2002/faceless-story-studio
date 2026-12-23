@@ -5,11 +5,15 @@
 <style>html,body{margin:0;width:100%;height:100%;background:#000;overflow:hidden}#c{display:block;width:100%;height:100%}</style></head>
 <body><canvas id="c"></canvas><div id="ov"></div>
 <script src="vendor/three.min.js"></script>
+<script src="lib/pbr.js"></script>
 <script src="lib/voxel.js"></script>
+<script src="lib/pix.js"></script>
+<script src="lib/mobs.js"></script>
 <script src="lib/looks.js"></script>
 <script src="lib/stage.js"></script>
 <script src="lib/props.js"></script>
 <script src="lib/kit.js"></script>
+<script src="lib/fx.js"></script>
 <script src="lib/story.js"></script>
 <script src="lib/overlay.js"></script>
 <script>
@@ -23,6 +27,9 @@ window.SETS={};
   let caps=null;if(!q.get('nocaps')&&(q.get('captions')||story.captionsFile)){try{caps=await load(q.get('captions')||story.captionsFile);}catch(e){console.warn('no captions:',e.message);}}
   await new Promise((ok,no)=>{const s=document.createElement('script');s.src='sets/'+story.set+'.js';s.onload=ok;s.onerror=()=>no(new Error('unknown set '+story.set));document.head.appendChild(s);});
   await Promise.all(['40px "Bagel Fat One"','700 40px "Funnel Display"','600 40px Outfit','700 40px "Noto Kufi Arabic"','700 40px "JetBrains Mono"'].map(f=>document.fonts.load(f).catch(()=>{})));
+  /* PBR is tuned for the blocky sets (SETS[name].pbr): look:'cinematic' switches it on there; on the flat sets only an explicit story.pbr does */
+  if(story.pbr||(story.look==='cinematic'&&story.pbr!==false&&SETS[story.set]&&SETS[story.set].pbr)){PBR.on=true;PBR.o=typeof story.pbr==='object'?story.pbr:{};}
+  await Promise.all(['800 40px Cinzel','700 40px Alegreya','italic 600 40px Alegreya'].map(f=>document.fonts.load(f).catch(()=>{})));
   Stage.init(document.getElementById('c'),{shadowBox:(SETS[story.set].shadowBox)||16});
   const set=SETS[story.set]({scene:Stage.scene,winMat:Stage.winMat,lampMat:Stage.lampMat,VX,opts:story.setOptions||{}});
   Overlay.init(story,caps,innerWidth,innerHeight);

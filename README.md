@@ -29,16 +29,25 @@ The same repo also ships a series bible and an eight-episode season outline for 
 </p>
 <p align="center"><sub><code>examples/the-last-quest</code>: a 20 s fantasy intro in the <code>realm</code> set with an ElevenLabs narrator, music and sound effects. GIFs are silent; the MP4s with sound are in the <a href="../../releases">Releases</a>.</sub></p>
 
+### New: the pixel-voxel cinematic look
+
+<p align="center"><img src="docs/fifth-seat-9x16.gif" alt="9:16 clip of The Fifth Seat episode 2: a soldier claws out of the ground" height="420"></p>
+<p align="center"><img src="docs/fifth-seat-frames.jpg" alt="Eight frames from The Fifth Seat episode 2, from the bell on the road to the King in the doorway" width="100%"></p>
+<p align="center"><sub><b>The Fifth Seat, Episode 2 "Black Bells"</b> (<a href="examples/the-fifth-seat-s1e2"><code>examples/the-fifth-seat-s1e2</code></a>): a blocky world built from pixel-textured blocks, characters with pixel skins and faces, soft shadows, ambient occlusion, a fight with arrows and shockwaves, and adventure captions. GIF is silent.</sub></p>
+
+Turn it on with `"look": "cinematic"` in `story.json` (details in [`references/11-pixel-look.md`](references/11-pixel-look.md)). Older stories keep the original flat look. Every texture is drawn in code: the blocky style is a genre look, nothing is taken from any game.
+
 ## What you get
 
 - **A voxel world engine** with seven sets (below), 22 character looks (including a witch, elf, knight, dwarf, healer and a Devil King), 22 hand props and 8 emote icons. Fully deterministic: the same script always draws the same frame.
 - **Voice-over** from ElevenLabs (with exact word timings for the captions), a free Windows draft voice, your own recorded takes, or silence while you block the story out.
 - **Dialogue with a cast of voices**: each line names its speaker; the `tale` caption style shows the speaker's name in their colour (narrator in italics).
 - **Scene tools**: per-scene skies, colour grades for flashbacks, campfire flares, props that characters carry.
-- **Five caption styles** (`marker`, `pop`, `karaoke`, `clean`, `tale`) burned into the picture, right-to-left text supported, plus `.srt`/`.vtt` files for YouTube.
+- **Six caption styles** (`marker`, `pop`, `karaoke`, `clean`, `tale`, `quest`) burned into the picture, right-to-left text supported, plus `.srt`/`.vtt` files for YouTube.
 - **Music and sound effects** synthesised in Node (no samples, nothing to license) for quick drafts, or your own / ElevenLabs-generated music and effect files for cinematic pieces; ducked under the voice and normalised to -14 LUFS.
+- **The pixel-voxel cinematic look** (optional): four blocky sets (`spire`, `throne`, `showcase`, `stage`), pixel-skinned characters with faces and mouths that move while they talk, six animals, PBR materials, soft shadows, ambient occlusion, bloom on light sources, action effects (arrows, bolts, shockwaves, smoke), shot-by-shot light, slow-motion ramps and a frame-range re-render to fix one shot.
 - **A checked export**: `assemble.mjs` verifies size, codec, pixel format and duration with ffprobe.
-- **A guided workflow** in `SKILL.md` that Claude follows step by step, with two approval gates (the story brief, and any ElevenLabs spend), plus 11 reference guides.
+- **A guided workflow** in `SKILL.md` that Claude follows step by step, with approval gates: a story interview that keeps asking until Claude can read your story back to you, a look preview, a storyboard sheet before any full render, and any ElevenLabs spend, plus 12 reference guides.
 
 ![The seven sets](docs/sets.png)
 
@@ -102,18 +111,19 @@ story.json ──► engine/world.html (three.js, headless Chrome) ──► fra
 | `SKILL.md` | the workflow Claude follows |
 | `references/` | stack, strategy, story craft, script format, engine, camera, voice, captions, export, YouTube, troubleshooting, `sources.md` |
 | `engine/` | the voxel world: `world.html`, `lib/`, `sets/`, vendored three.js |
-| `scripts/` | `render`, `voice`, `captions`, `mix`, `sfx`, `assemble`, `doctor`, `new-story` |
-| `templates/` | story template, brief, script checklist, shot list, thumbnail and YouTube metadata sheets |
+| `scripts/` | `render`, `storyboard`, `voice`, `captions`, `mix`, `sfx`, `assemble`, `doctor`, `new-story` |
+| `templates/` | story interview, series bible, story template, brief, script checklist, shot plan, thumbnail and YouTube metadata sheets |
 | `assets/` | fonts (SIL OFL, licences included), palettes, caption presets |
-| `examples/` | `the-last-quest-s1e1` (60 s episode, 6 ElevenLabs voices, series bible + outline), `the-last-quest` (20 s fantasy teaser), `the-last-bean` (slice of life, draft voice) |
+| `examples/` | `the-fifth-seat-s1e2` (69 s episode in the pixel-voxel look; story generator, captions, script), `the-last-quest-s1e1` (60 s episode, 6 ElevenLabs voices, series bible + outline), `the-last-quest` (20 s fantasy teaser), `the-last-bean` (slice of life, draft voice) |
 
 ## Honest limits
 
-- Characters are faceless voxels: **no lip sync**. Narration plays over the scene.
+- **No lip sync.** Flat-look characters are faceless; pixel-look characters open and close their mouth while their line plays, which is not lip sync.
 - The free draft voice is Windows-only and robotic, and caption highlight timing under it is estimated. Judge caption sync only with ElevenLabs audio or takes that have word timings.
 - **Not tested end to end:** the live ElevenLabs request (it follows the documentation; test one line first), and the optional HyperFrames polish step. Both are marked in [`references/sources.md`](references/sources.md).
 - ElevenLabs voices for Arabic dialects, including Tunisian Derja, are approximations: get a native speaker to check them.
 - Nothing here can promise views. The writing and pacing advice is practitioner craft, labelled as such, not research.
+- The pixel-voxel look is slow: about 6.5 s per frame at 720x1280 (a 70 s Short is about 4 hours) on the machine it was built on. Use stills and `--range` to fix single shots.
 - Rendering uses software GL (no GPU needed): about 3-4 minutes per aspect for a 25-second story, and 7-9 minutes per aspect for the 60 s episode, on the machine this was built on.
 - Voices were chosen from their ElevenLabs library descriptions and the example audio was checked by measurement (loudness, timing, frame checks), not by ear. Listen before you publish.
 - Check YouTube's current rules on disclosing AI-generated content, and your ElevenLabs plan's terms before you monetise.

@@ -10,7 +10,8 @@ Captions are drawn by `engine/lib/overlay.js` as an HTML layer **inside the rend
 | `pop` | uppercase heavy display font, words appear as they are spoken, the current word is amber | up to 3 | comedy, fast hooks |
 | `karaoke` | the whole line is shown dimmed; spoken words turn white, the current word amber | up to 8 | calm narration, long form |
 | `clean` | plain Outfit text with a soft shadow, no highlight | up to 9 | serious tone, subtitles |
-| `tale` | storybook: Alegreya serif in warm cream, the spoken word lights up in the speaker's colour, the speaker's name above in Cinzel small caps, narrator in italics | up to 7 | fantasy, adventure, drama with several voices (needs `speakers`, references/03) |
+| `tale` | storybook: Alegreya serif in warm cream, the spoken word lights up in the speaker's colour, the speaker's name above in Cinzel small caps, narrator in italics | up to 7 | fantasy, adventure
+| `quest` | adventure: carved Cinzel capitals in parchment cream with a dark outline and shadow, the spoken word lifts and lights in the speaker's colour, the speaker's name between thin gold lines, narrator in Alegreya italics | up to 5 | action fantasy, the pixel-voxel look (`references/11`), drama with several voices (needs `speakers`, references/03) |
 
 Change a style without re-doing the voice: `node scripts/captions.mjs <story> --style pop`, then re-render.
 

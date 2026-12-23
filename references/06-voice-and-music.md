@@ -56,4 +56,7 @@ The built-in synth music and sfx are fine for cosy slice-of-life drafts. For a c
 
 ## The mix (`scripts/mix.mjs`)
 
+Optional `"duckSfx": {"threshold": 0.02, "ratio": 6}` in story.json also ducks the sound effects under the voice (one sidechain on the whole effects bus), so a line never drowns under a fight.
+
+
 Music is **ducked** under the voice with a sidechain compressor, then everything is normalised in two passes with ffmpeg `loudnorm` to **-14 LUFS integrated, true peak -1.5 dB**. The script prints the before value and writes `audio/mix.wav`. -14 LUFS is a common streaming target (practitioner convention; YouTube normalises playback loudness itself, so there is no reward for being louder).

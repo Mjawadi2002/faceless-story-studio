@@ -20,6 +20,12 @@
 | Shell mangles quotes in a one-liner (Windows) | PowerShell vs Git Bash quoting | put code in a `.mjs` file and run `node file.mjs` |
 | Paths with spaces break a command | unquoted paths | quote every path |
 | A render is slow | software GL (no GPU) | use `--scale 0.5` and `--stills` while iterating; final render at full size overnight |
+| A face reads washed white (pixel-voxel look) | face turned straight into the sun plus rim light and bloom | add a `light` window for that shot with `sun` about 0.55, `amb` about 0.6, `bloom` 0.05 |
+| Big glowing blocks or a white screen | bloom on a large light source (fire, door) close to the camera | move the camera back or lower `bloom`; only small light sources should glow |
+| A thin line or grey bar crosses a face | the camera sits inside or a few cm from an object (a lantern, a bell, a branch) | move the camera at least 1 m from any object; check the frame, not only the shot plan |
+| A character walks through the camera's view | a moving actor crosses between the camera and the subject | use a `follow` camera key, or move the camera to the other side |
+| A speech bubble faces the wrong way on the first frame after a cut | old engine evaluated emotes before the camera moved | fixed: emotes are placed after the camera update |
+| An old story looks different | it was written for the flat look | the new defaults only apply with `"look": "cinematic"` or `pbr`; leave them out to keep the old look |
 
 ## When something looks wrong in the picture
 
