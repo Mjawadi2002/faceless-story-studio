@@ -82,13 +82,14 @@ Consecutive keys are **interpolated**, so a long gap between two different shots
 ```
 - Each line starts at `t` and may run until the next line starts. `voice.mjs` fits the take into that window (speeds up at most 1.15x) and **reports an overflow**; fix overflow by shortening the text or moving the next line, not by rushing the voice.
 - `[tags]` go to ElevenLabs v3 only; they are removed from captions and from the local voice.
-- Caption `style`: `pop` · `marker` · `karaoke` · `clean` · `tale` (references/07). `rtl: true` for Arabic. `yp` / `yl` move the captions in 9:16 / 16:9 (percent of frame height; defaults 66 / 84).
+- Caption `style`: `pop` · `marker` · `karaoke` · `clean` · `tale` (references/07). `rtl: true` for Arabic. `yp` / `yl` move the captions in 9:16 / 16:9 (percent of frame height; defaults 66 / 84). `place: [{t0,t1,yp,yl}]` moves single phrases off a face (references/07, "Never over the eyes").
 - **Several voices (dialogue):** give each line `"who"` (a key of `speakers`) and, for the ElevenLabs API route, `"voiceId"` (overrides `voice.voiceId` for that line). A new speaker always starts a new caption phrase; with the `tale` style the speaker's name is shown above the words in their colour, the narrator is shown in italics with no name. See `examples/the-last-quest-s1e1`.
 
 ## music, sfx
 
 ```json
 "music": { "mood": "warm", "gain": 0.3 },            // moods: warm playful tense sad none, or "file": "path.mp3"
+"voiceLevels": true,                                   // optional: even out dialogue levels per line (references/06)
 "sfx":   [ { "t": 0.8, "name": "door", "gain": 0.7 } ]  // names: node scripts/sfx.mjs list
 //   or  { "t": 3.25, "file": "audio/sfx/staff.mp3", "gain": 0.55 }  // a recorded or generated file, path relative to the story folder
 //   add "dur": 13.6 to cut a long file (an ambience bed) with a 0.8 s fade-out

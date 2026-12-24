@@ -10,6 +10,11 @@ let bad = 0; const row = (ok, name, info = '', fix = '') => { if (!ok) bad++; co
 const run = (c, a) => { try { const r = spawnSync(c, a, { encoding: 'utf8', shell: false }); return r.status === 0 ? (r.stdout || r.stderr).split('\n')[0] : null; } catch { return null; } };
 const node = parseInt(process.versions.node); row(node >= 22, 'Node >= 22', 'v' + process.versions.node, 'install Node 22+ (global WebSocket is required by render.mjs)');
 const ffm = run('ffmpeg', ['-version']); row(!!ffm, 'ffmpeg', ffm?.slice(0, 40) || '', 'install ffmpeg and put it on PATH');
+if (ffm) {
+  const has = (kind, name) => { const r = spawnSync('ffmpeg', ['-hide_banner', `-${kind}`], { encoding: 'utf8' }); return r.status === 0 && new RegExp(`\\s${name}\\s`).test(r.stdout); };
+  row(has('encoders', 'libx264'), 'ffmpeg libx264', '', 'install an ffmpeg build with libx264 (the gyan.dev or BtbN builds on Windows, the distro ffmpeg on Linux, brew ffmpeg on macOS)');
+  row(has('filters', 'drawtext'), 'ffmpeg drawtext', '', 'install an ffmpeg build with freetype/drawtext (needed by storyboard, framesheet and thumbnail)');
+}
 const ffp = run('ffprobe', ['-version']); row(!!ffp, 'ffprobe', ffp?.slice(0, 40) || '', 'ships with ffmpeg');
 let chrome = process.env.CHROME_PATH && existsSync(process.env.CHROME_PATH) ? process.env.CHROME_PATH : null;
 for (const b of [join(homedir(), '.cache/puppeteer/chrome'), join(homedir(), '.cache/hyperframes/chrome')]) if (!chrome && existsSync(b)) for (const v of readdirSync(b)) for (const p of ['chrome-win64/chrome.exe', 'chrome-linux64/chrome', 'chrome.exe']) if (!chrome && existsSync(join(b, v, p))) chrome = join(b, v, p);

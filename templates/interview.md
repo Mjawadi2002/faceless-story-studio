@@ -11,6 +11,10 @@ Use this before writing anything. The goal is to understand the story the user h
 - **Never invent the user's answers.** If they say "you decide", decide, say what you decided and mark it `(assumed)` in the brief so they can change it.
 - **Stop asking when** every line of the read-back below is filled or marked `(assumed)` and the user said yes to it.
 
+## Round 0 · What they already have (ask first, one message)
+
+Characters they drew or described before, a script, screenshots of a look they love, earlier episodes, a channel name. Read and look at all of it, then skip every question it already answers. For a later episode of an existing series, read the bible, `LORE.md` and the last episode's script first, and use the episode round at the end instead of rounds 1-3.
+
 ## Round 1 · The idea
 
 1. What happens, in one or two sentences? (Who wants what, and what is in the way?)
@@ -50,6 +54,15 @@ Use this before writing anything. The goal is to understand the story the user h
 3. Caption style (`marker`, `pop`, `karaoke`, `clean`, `tale`, `quest`) and channel handle on screen.
 4. Where it will be posted, and by when.
 5. Budget for paid generation, and how much time a render may take.
+
+## Episode round (a later episode of an existing series)
+
+1. What must happen in this episode, and what does the audience learn that they did not know?
+2. Where does it happen (a new place or a known one), and what do the characters physically do (fight, chase, climb, argue while walking)?
+3. How does it end: the cliffhanger and the comment question?
+4. Anything from the last episode's feedback to change (a character's design, pace, captions, voices)?
+
+Read back only the episode lines (Story, Places, Action, Ending, Changes, Assumed) and check them against `LORE.md`: names, who knows the secret, what was already revealed.
 
 ## The read-back (send it after every round)
 

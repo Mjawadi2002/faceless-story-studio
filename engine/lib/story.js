@@ -177,7 +177,7 @@ function boot(story,set,ctx){
     pose(a.c,st,t);seatFix(a);const B=snapP(a.c);
     const f=smooth((t-tc)/BLEND);setP(a.c,A.map((v,i)=>v+(B[i]-v)*f));
   }
-  function draw(T){const t=warp(T);
+  function draw(T,quick){const t=warp(T); /* quick: pose everything for T but skip the picture (used by the shot check) */
     let sky=set.sky;if(story.sky)for(const w of story.sky){if(t>=w.t0&&t<w.t1){sky={color:w.color!=null?+w.color:null,fog:w.fog!=null?+w.fog:(w.color!=null?+w.color:null)};break;}}   /* story.sky = [{t0,t1,color,fog}] overrides the set's sky per scene */
     Stage.setTod(todAt(t),sky);
     cast.forEach(a=>{evalActor(a,t);const r=a.c.root;r.visible=a.visible;r.position.set(a.x,a.y,a.z);r.rotation.order='YXZ';r.rotation.set(a.pitch||0,a.yaw+(a.state==='spin'?t*13:0),0);
@@ -189,6 +189,7 @@ function boot(story,set,ctx){
     Stage.camAt(t);Stage.cam.updateProjectionMatrix();Stage.cam.updateMatrixWorld();
     emotes.forEach(o=>evalEmote(o,t)); /* after the camera, so a bubble faces this frame's camera, not the last shot's */
     const lw=lightAt(t);Stage.rim.color.set(lw.c);Stage.rim.intensity=lw.i;Stage.bloom=lw.b;Stage.sun.intensity*=lw.s;Stage.hemi.intensity*=lw.h;Stage.follow();
+    if(quick){if(window.Overlay)Overlay.update(T);return;} /* captions are DOM: cheap, and the shot check needs their box */
     Stage.render();
     if(window.Overlay)Overlay.update(T);
   }
