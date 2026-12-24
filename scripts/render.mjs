@@ -2,7 +2,7 @@
 // Renders a story to a silent MP4 (picture + captions overlay) by driving engine/world.html in headless Chrome.
 // No npm dependencies: Node 22+ (global WebSocket + fetch), Chrome, ffmpeg on PATH.  Pattern from Tawelti marketing/hero-film/render.mjs.
 //
-//   node scripts/render.mjs <story-dir> [--aspect 9x16|16x9|both] [--stills 1,5,12] [--scale 0.5] [--nocaps] [--out <dir>] [--range f0:f1]
+//   node scripts/render.mjs <story-dir> [--aspect 9x16|16x9|both] [--stills 1,5,12] [--scale 0.5] [--nocaps] [--out <dir>] [--range f0:f1] [--check 0.5 [--at t1,t2]]
 //
 // <story-dir> contains story.json (and, once voice.mjs ran, captions.json). Output: <story-dir>/out/<slug>-<aspect>.silent.mp4
 // Sizes: 9x16 = 1080x1920, 16x9 = 1920x1080 (times --scale). One render at a time (lock file).
@@ -26,6 +26,9 @@ const outDir = resolve(opt('out', join(storyDir, 'out')));
 const scale = parseFloat(opt('scale', '1'));
 const aspects = opt('aspect', 'both') === 'both' ? ['9x16', '16x9'] : [opt('aspect', 'both')];
 const stillsArg = opt('stills', null);
+/* --check [step]: no video. Pose the story every <step> seconds and report shots where the subject is hidden, something fills the
+   foreground, or the camera is inside an actor. Writes out/check-<aspect>.json and a still of each problem to out/check/. */
+const checkStep = flag('check') ? (Number(opt('check', '0.5')) > 0 ? Number(opt('check', '0.5')) : 0.5) : 0;
 const SIZE = { '9x16': [1080, 1920], '16x9': [1920, 1080] };
 
 // ---- find Chrome
@@ -121,6 +124,58 @@ try {
     const page = await openPage(W, H, !flag('nocaps'));
     const { duration, fps } = await page.evalJs('({duration:window.__story.duration,fps:window.__story.fps})');
     console.log(`[${asp}] ${W}x${H}, ${duration}s @ ${fps}fps`);
+    if (checkStep) {
+      const rows = [];
+      const at = opt('at', null) ? opt('at', null).split(',').map(Number) : null; /* --at 9,17.3: check only these times */
+      for (let t = 0, n = 0; at ? n < at.length : t <= duration + 1e-6; t += checkStep, n++) {
+        const tt = at ? at[n] : Math.min(+t.toFixed(3), duration - 1 / fps);
+        rows.push(await page.evalJs(`(()=>{window.__story.seek(${tt},true);return ShotCheck.measure(${tt});})()`));
+      }
+      const bad = rows.filter((r) => r.issues.length);
+      /* group neighbouring bad samples into one problem range */
+      const groups = [];
+      for (const r of bad) { const g = groups[groups.length - 1]; if (g && r.t - g.t1 <= checkStep + 1e-6) { g.t1 = r.t; g.rows.push(r); } else groups.push({ t0: r.t, t1: r.t, rows: [r] }); }
+      const dir = join(outDir, 'check'); await rm(dir, { recursive: true, force: true }); if (groups.length) await mkdir(dir, { recursive: true });
+      console.log(`[${asp}] shot check every ${checkStep}s: ${rows.length} samples, ${bad.length} with problems, ${groups.length} problem range(s)`);
+      for (const g of groups) {
+        const worst = g.rows.reduce((a, b) => (b.issues.length > a.issues.length || (b.hidden || 0) > (a.hidden || 0) ? b : a));
+        const f = join(dir, `${slug}-${asp}-t${String(worst.t).replace('.', '_')}.png`);
+        await writeFile(f, await page.shot(worst.t, 'png'));
+        console.log(`  ${g.t0.toFixed(1)}-${g.t1.toFixed(1)}s  ${[...new Set(g.rows.flatMap((r) => r.issues))].slice(0, 4).join(' | ')}`);
+        console.log(`      look: ${f}`);
+      }
+      /* captions over eyes: for each phrase with a hit, look at its whole span every 0.1 s and find the nearest height that keeps it
+         off the eyes in every frame of the phrase (the box inside 14-80 % of the height, clear of the platform's own buttons and title) */
+      const place = [], info = [];
+      const hitP = [...new Set(rows.filter((r) => r.cap && r.issues.some((i) => i.startsWith('the caption covers'))).map((r) => r.cap.p0))].sort((a, b) => a - b);
+      for (const p0 of hitP) {
+        const c0 = rows.find((r) => r.cap && r.cap.p0 === p0).cap, span = [];
+        for (let t = Math.max(0, p0); t <= c0.p1 + 0.3 + 1e-6; t += 0.1) span.push(await page.evalJs(`(()=>{window.__story.seek(${t.toFixed(3)},true);return ShotCheck.measure(${t.toFixed(3)});})()`));
+        const mine = span.filter((r) => r.cap && r.cap.p0 === p0);
+        info.push({ p0, p1: c0.p1, y: c0.y, text: c0.text, eyes: mine.filter((r) => r.eyes).map((r) => r.eyes), h: Math.max(c0.bot - c0.top, ...mine.map((r) => r.cap.bot - r.cap.top)) });
+      }
+      /* the whole box stays inside 14-80 % (the platform's title, buttons and progress bar sit outside it); few fixed slots so captions
+         do not hop around: the usual height, then low, then high, then the nearest that works. Phrases less than 1 s apart (one sentence
+         split in two) share one slot when one slot clears them all. */
+      const clearFor = (q, y) => y - q.h / 2 >= 14 && y + q.h / 2 <= 80 && q.eyes.every(([e0, e1]) => y + q.h / 2 < e0 - 1.5 || y - q.h / 2 > e1 + 1.5);
+      const slots = (qs) => { const h = Math.max(...qs.map((q) => q.h)); return [qs[0].y, Math.floor(80 - h / 2), Math.ceil(Math.max(14 + h / 2, 30))]; };
+      const runs = []; for (const q of info) { const r = runs[runs.length - 1]; if (r && q.p0 - r[r.length - 1].p1 < 1.0) r.push(q); else runs.push([q]); }
+      for (const run of runs) {
+        const shared = slots(run).find((y) => run.every((q) => clearFor(q, y)));
+        for (const q of run) {
+          let best = shared ?? slots([q]).find((y) => clearFor(q, y)) ?? null;
+          for (let d = 1; d <= 60 && best == null; d++) for (const y of [q.y + d, q.y - d]) if (best == null && clearFor(q, y)) best = y;
+          place.push({ t0: +(q.p0 - 0.05).toFixed(2), t1: +(q.p0 + 0.05).toFixed(2), [asp === '9x16' ? 'yp' : 'yl']: best, text: q.text });
+        }
+      }
+      if (place.length) {
+        console.log(`[${asp}] captions over eyes in ${place.length} phrase(s). Move just those phrases: add to story.json "captions": { "place": [ ... ] }`);
+        for (const q of place) console.log(`  ${JSON.stringify({ t0: q.t0, t1: q.t1, ...(q.yp !== undefined ? { yp: q.yp } : { yl: q.yl }) })}   "${q.text}"${(q.yp ?? q.yl) == null ? '  NO HEIGHT CLEARS THE EYES: shorten the phrase or change the shot' : ''}`);
+      }
+      await writeFile(join(outDir, `check-${asp}.json`), JSON.stringify({ step: checkStep, samples: rows, captionPlace: place, problems: groups.map((g) => ({ t0: g.t0, t1: g.t1, issues: [...new Set(g.rows.flatMap((r) => r.issues))] })) }, null, 1));
+      if (!groups.length) console.log(`[${asp}] OK: no blocked shots found (still watch the frames: this check sees geometry, not taste)`);
+      await closePage(); continue;
+    }
     if (stillsArg) {
       const dir = join(outDir, 'stills'); await mkdir(dir, { recursive: true });
       for (const s of stillsArg.split(',')) { const t = Number(s); const f = join(dir, `${slug}-${asp}-t${String(t).replace('.', '_')}.png`); await writeFile(f, await page.shot(t, 'png')); console.log('still', f); }

@@ -58,5 +58,7 @@ The built-in synth music and sfx are fine for cosy slice-of-life drafts. For a c
 
 Optional `"duckSfx": {"threshold": 0.02, "ratio": 6}` in story.json also ducks the sound effects under the voice (one sidechain on the whole effects bus), so a line never drowns under a fight.
 
+Optional `"voiceLevels": true` evens out the dialogue before the mix. Different ElevenLabs voices and takes come out at very different levels (in *The Fifth Seat* episode 2 one character's lines were 6-8 dB louder than everyone else's, and her line tagged `[softly]` was the loudest of the episode). With `voiceLevels` each line is measured on its own and moved to the median level of the plain lines; lines whose text starts with a tag sit relative to it: `[shouts]`/`[yells]` +4 dB, `[quietly]`/`[softly]` -3 dB, `[whispers]` -6 dB. A line's own `"level": -2` (dB from the median) wins. No line moves more than 9 dB (`{"max": 9}`; the other numbers are options too: `{"shout": 4, "quiet": -3, "whisper": -6}`). mix.mjs prints what it changed. `deliver.mjs` reports any line still more than 5 LU away from the others.
+
 
 Music is **ducked** under the voice with a sidechain compressor, then everything is normalised in two passes with ffmpeg `loudnorm` to **-14 LUFS integrated, true peak -1.5 dB**. The script prints the before value and writes `audio/mix.wav`. -14 LUFS is a common streaming target (practitioner convention; YouTube normalises playback loudness itself, so there is no reward for being louder).

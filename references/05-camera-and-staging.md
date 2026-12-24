@@ -52,3 +52,21 @@ If a name is wrong the renderer stops and prints the valid names.
 ## Time of day and mood
 
 `tod` runs from **0 (bright day)** through 0.33 (golden afternoon) and 0.67 (dusk) to **1 (night)**, and blends smoothly, so `[[0,0.1],[30,0.7]]` is a day sliding into dusk. Lamps and window glow switch on as it gets darker. Night scenes read well in `bedroom` (it has a lamp) and `forest` (the campfire light flickers).
+
+## When a shot is blocked
+
+Run `node scripts/render.mjs stories/<slug> --aspect 9x16 --scale 0.5 --check 0.5` after every camera change. It poses the story every 0.5 s and renders three tiny passes per sample (depth, one flat colour per actor, the subject alone), so it knows exactly whose pixels cover whom. The subject is the camera key's `follow` actor, else the actor nearest the `l` point. It saves a still of the worst moment of every problem range in `out/check/`: open each one.
+
+| The check says | What is happening | Fix (in this order) |
+|---|---|---|
+| `sael 100% hidden by vera` (follow shot) | another actor walks between the camera and the subject | put the camera on the side the walker is not on; or raise it above head height (y about 1.9, looking down); or cut earlier to the walker's reaction shot (a J-cut: the line keeps playing over the cut) |
+| `s2 fills 55% of the frame in front of sael` | someone walks or is knocked into the lens | move the camera back or up, or send the walk behind the subject; keep every path 1 m away from the camera line |
+| `62% of the frame is closer than 1.2 m (a post, a wall, a hat?)` | the camera sits in or next to scenery | move the camera 1 m away; the set file comments list fixed posts and walls (for example the bell posts of `spire`) |
+| `camera inside brokk` | a `follow` offset or a walk path puts the actor on the camera | bigger `off`, or move the walk |
+| `brokk (followed) is not in frame` | the follow target left the frame | bigger `fov`, or follow from further away |
+
+Things that are easy to get wrong:
+- `follow` `off` is in **world axes** (x right, z toward the start of the road), not relative to where the actor faces. An actor walking toward -z is seen from the front with a negative z offset.
+- Walk paths are gliding keys: an actor between two keys is on the straight line between them. Read the acts around the shot, not only the key at the cut.
+- To compare camera ideas quickly, copy `story.json` to `stories/zz-try/`, change only the camera keys of that shot, render `--stills` at the trouble times (and `--check --at <times>`), keep the best, delete the copy.
+- A short foreground wipe (an actor crossing the edge of the frame for a few frames) is a real film device. The check reports it; if you keep it, say why in the report.

@@ -28,7 +28,7 @@ O.init=function(story,caps,W,H){
     });
   }
   O.capEl=document.createElement('div');O.capEl.className='ov-cap s-'+O.style;O.capEl.style.setProperty('--fs',fs+'px');if(O.rtl)O.capEl.setAttribute('dir','rtl');
-  const y=O.por?(cs.yp??cs.y??66):(cs.yl??cs.y??84);O.capEl.style.top=y+'%';O.capEl.style.transform='translateY(-50%)';
+  const y=O.por?(cs.yp??cs.y??66):(cs.yl??cs.y??84);O.capY=y;O.capEl.style.top=y+'%';O.capEl.style.transform='translateY(-50%)';
   root.appendChild(O.capEl);O.curPhrase=-2;
   /* cards */
   O.cards=(story.titles||[]).map(c=>{
@@ -51,6 +51,10 @@ O.update=function(t){
   if(pi!==O.curPhrase){
     O.curPhrase=pi;O.capEl.innerHTML='';O.ws=[];
     if(pi>=0){
+      /* captions.place: [{t0,t1,yp,yl}] moves every phrase that STARTS inside [t0,t1) (a close-up whose eyes sit where the caption goes).
+         render.mjs --check prints the place entries it needs. */
+      const pl=(O.cs.place||[]).find(q=>O.phr[pi].t0>=q.t0&&O.phr[pi].t0<q.t1),py=pl&&(O.por?pl.yp:pl.yl);
+      O.capEl.style.top=(py!=null?py:O.capY)+'%';
       const ph=O.phr[pi],sp=(O.story.speakers||{})[ph.who]||null;let host=O.capEl;
       if(O.style==='tale'||O.style==='quest'){
         O.capEl.classList.toggle('narr',!sp||!!sp.narrator);O.capEl.style.setProperty('--sc',(sp&&sp.color)||'#E8C77A');

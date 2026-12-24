@@ -49,7 +49,7 @@ A('brokk',3.2,{state:'sad'});A('brokk',5.2,{state:'walk'});
 path('pony',walk('pony',-1.2,1.2,0,20),'walk');A('pony',3.3,{state:'idle'});A('pony',5.2,{state:'walk'});
 path('vera',walk('vera',.95,1.5,0,20),'walk');
 path('edric',[...walk('edric',-.15,2.3,0,11.6),...walk('edric',.6,.35,12.2,20)],'walk');
-path('sael',[...walk('sael',.25,2.9,0,16.8),[17.4,roadX(zc(17.4)-1.25)-.3,zc(17.4)-1.25,0,{mv:'run',st:'walk',back:true}],
+path('sael',[...walk('sael',.25,2.9,0,16.8),[17.12,-2.55,-12.1,0,{mv:'run',st:'walk'}],[17.4,roadX(zc(17.4)-1.25)-.3,zc(17.4)-1.25,0,{mv:'run',st:'walk',back:true,yaw:17.802325210961442}],
   [20.0,roadX(zc(20)-1.25)-.3,zc(20)-1.25,0,{mv:'walk',back:true,st:'talk'}]],'walk');
 A('sael',17.6,{state:'point'});A('sael',18.9,{state:'talk'});A('vera',9.7,{state:'talk'});A('vera',11.6,{state:'walk'});
 A('edric',12.6,{state:'talk'});A('edric',15.4,{state:'walk'});A('sael',6.9,{state:'point'});A('sael',8.6,{state:'walk'});
@@ -125,17 +125,17 @@ const C=[
  /* title: crane up over the road, the fortress far ahead */
  [4.6,6.8,{p:[7,9,6],l:[0,2,-28],fov:50},{p:[6,13,2],l:[0,3,-34],fov:50}],
  /* side dolly: a bell in the foreground swings as they pass */
- [6.8,9.6,{follow:'sael',off:[2.1,1.2,-1.15],ly:1.45,hand:.02,fov:40},{follow:'sael',off:[1.95,1.25,-1.05],ly:1.5,fov:40}],
+ [6.8,8.8,{follow:'sael',off:[1.25,1.9,-.95],ly:1.4,hand:.02,fov:40},{follow:'sael',off:[1.2,1.9,-.9],ly:1.4,fov:40}],
  /* Vera close, walking, looking up at the bells */
- [9.6,12.2,{follow:'vera',off:[.45,1.5,-2.3],ly:1.5,hand:.02,fov:42},{follow:'vera',off:[.35,1.45,-2.0],ly:1.5,fov:42}],
+ [8.8,12.2,{follow:'vera',off:[.45,1.5,-2.3],ly:1.5,hand:.02,fov:42},{follow:'vera',off:[.35,1.45,-2.0],ly:1.5,fov:42}],
  /* Edric catches up to Brokk: two-shot */
  [12.2,15.5,{p:[.07,1.5,-12.4],l:[.07,1.12,-7.95],hand:.02,fov:44},{p:[-.31,1.5,-15.3],l:[-.31,1.12,-10.95],fov:44}],
  /* Brokk won't look at anyone */
- [15.5,17.5,{follow:'brokk',off:[.55,1.0,-1.6],ly:.95,hand:.015,fov:40},{follow:'brokk',off:[.5,1.0,-1.45],ly:.95,fov:40}],
+ [15.5,17.5,{follow:'brokk',off:[1.25,1.0,-1.0],ly:.95,hand:.015,fov:40},{follow:'brokk',off:[1.15,1.0,-.9],ly:.95,fov:40}],
  /* over Brokk's shoulder: Sael walks backwards in his face */
  [17.5,20.0,{follow:'sael',off:[.3,2.05,2.6],ly:1.32,hand:.02,fov:38},{follow:'sael',off:[.28,2.0,2.4],ly:1.32,fov:38}],
  /* water level: Brokk stomps onto the bridge */
- [20.0,23.0,{p:[-1.9,.32,-23.6],l:[-1.2,.65,-18.2],fov:46,hand:.02},{p:[-1.95,.34,-23.9],l:[-1.0,.7,-21.4],fov:46}],
+ [20.0,23.0,{p:[-1.9,.32,-24.6],l:[-1.2,.65,-18.2],fov:46,hand:.02},{p:[-2.0,.34,-24.9],l:[-1.0,.7,-21.4],fov:46}],
  /* wide from the stream bank: Brokk alone ahead, the crew on the bridge */
  [23.0,25.5,{p:[3.2,5.5,-13.0],l:[0,.6,-24],fov:46},{p:[2.6,4.7,-15.0],l:[0,.6,-24.5],fov:46}],
  /* Sael stops and draws */
@@ -143,13 +143,13 @@ const C=[
  /* low behind Brokk: soldiers climb out of the ground, every bell rings at once */
  [27.5,29.6,{p:[.4,2.4,-23.0],l:[2.6,.9,-29.6],fov:46,hand:.03},{p:[.45,2.3,-23.5],l:[2.6,.9,-29.6],fov:46}],
  /* Edric charges toward camera */
- [29.6,31.5,{follow:'edric',off:[.9,1.2,-2.6],ly:1.15,hand:.05,fov:48},{follow:'edric',off:[.8,1.15,-2.3],ly:1.15,fov:48}],
+ [29.6,31.5,{follow:'edric',off:[1.6,1.2,-1.8],ly:1.15,hand:.05,fov:48},{follow:'edric',off:[1.45,1.15,-1.7],ly:1.15,fov:48}],
  /* side: Brokk's chop (slow motion) */
  [31.5,33.5,{p:[-2.6,1.2,-27.0],l:[2.4,1.0,-29.2],fov:42,hand:.04},{p:[-2.3,1.15,-27.3],l:[2.6,1.0,-29.4],fov:40}],
  /* ground level: Brokk is shoved down, s3 looms */
  [33.5,35.5,{p:[5.6,.55,-24.8],l:[2.4,.85,-28.6],fov:50,hand:.05},{p:[5.4,.52,-25.1],l:[2.4,.85,-28.6],fov:48}],
  /* behind Sael along the arrow */
- [35.5,37.0,{p:[1.9,1.5,-32.2],l:[-1.6,1.2,-22.4],fov:38},{p:[1.85,1.5,-32.0],l:[-1.6,1.2,-22.4],fov:36}],
+ [35.5,37.0,{p:[.2,3.4,-33.2],l:[-.6,.9,-24.0],fov:40},{p:[.15,3.3,-33.0],l:[-.6,.9,-24.0],fov:40}],
  /* Edric's block and bash (slow motion) */
  [37.0,39.0,{p:[5.9,1.25,-25.5],l:[3.5,1.1,-28.2],fov:46,hand:.04},{p:[5.5,1.2,-25.9],l:[3.6,1.1,-28.3],fov:42}],
  /* top-down: Vera's ring of frost */
@@ -210,14 +210,14 @@ const story={title:'The Fifth Seat \u00B7 Episode 2 \u00B7 Black Bells',slug:'th
  cast:{vera:{look:'vera',at:[0,0]},sael:{look:'sael',at:[0,0]},brokk:{look:'brokk',at:[0,0]},edric:{look:'edric',at:[0,0]},pony:{look:'pony',at:[0,0],state:'walk'},
    king:{look:'hollow',at:'door'},...Object.fromEntries(Object.entries(S).map(([id,[x,z]])=>[id,{look:'hsoldier',at:[x,z]}]))},
  acts,fx,talk,shake,ramp,camera,handheld:.025,dust:true,
- music:{file:'audio/music_e2.wav',gain:.42,mood:'none'},sfx,duckSfx:{threshold:.02,ratio:4},
+ music:{file:'audio/music_e2.wav',gain:.42,mood:'none'},sfx,duckSfx:{threshold:.02,ratio:4},voiceLevels:true,
  rim:{color:'0xFFD9A8',i:.3},bloom:.32,
  light:[{t0:0,t1:27.5,rim:'0xFFE2B8',ri:.28,bloom:.3},{t0:27.5,t1:51.9,rim:'0xFF9A6A',ri:.4,bloom:.36},{t0:51.9,t1:69,rim:'0xFF5A3A',ri:.42,bloom:.42},{t0:17.5,t1:20,ri:.1,bloom:.05,sun:.55,amb:.6},{t0:46.6,t1:49,ri:.15,bloom:.12,sun:.6,amb:.9}],
  emotes:[{who:'sael',t:25.4,kind:'bang',d:1.1}],
  titles:[{t0:0,t1:4.5,kicker:'THE FIFTH SEAT \u00B7 EPISODE 2',text:'The bell plays *his song*.\nBrokk will not say his name.',style:'tale',y:18,size:60},
    {t0:4.65,t1:6.8,kicker:'EPISODE 2',text:'BLACK *BELLS*',style:'tale',size:124},
    {t0:63.4,t1:69,kicker:'EPISODE 2',text:'Would you keep\n*walking*?',sub:'Next: The Priest Who Hummed',style:'tale'}],
- titleStyle:'tale',captions:{style:'quest'},voice:{provider:'eleven',model:'eleven_v3',stability:.5,voiceId:VID.narrator},
+ titleStyle:'tale',captions:{style:'quest',place:[{t0:6.69,t1:6.79,yp:30},{t0:9.6,t1:9.7,yp:30},{t0:10.77,t1:10.87,yp:30},{t0:17.53,t1:17.63,yp:30},{t0:25.55,t1:25.65,yp:37},{t0:26.59,t1:26.69,yp:37},{t0:43.2,t1:43.3,yp:76},{t0:46.85,t1:46.95,yp:30},{t0:47.31,t1:47.41,yp:30}]},voice:{provider:'eleven',model:'eleven_v3',stability:.5,voiceId:VID.narrator},
  sky:[{t0:0,t1:51.9,color:'0x8A8E9C',fog:'0x9C949A'},{t0:51.9,t1:69,color:'0x3A2226',fog:'0x4A2A2C'}],
  grade:[{t0:0,t1:51.9,saturate:.92,contrast:1.05},{t0:46.6,t1:48.96,fade:.02,saturate:.95,contrast:1.06,brightness:.97},{t0:51.9,t1:57,saturate:.82,contrast:1.12,brightness:.94},{t0:57,t1:60,saturate:.8,contrast:1.18,brightness:.72},{t0:60,t1:61.6,saturate:.82,contrast:1.12,brightness:.92},{t0:61.6,t1:63.3,saturate:.8,contrast:1.2,brightness:.72},{t0:63.3,t1:69,fade:.4,brightness:.42,saturate:.7,contrast:.9}],
  lines:L.map(([id,t,who,text])=>({id,t,who,text:(TAG[id]||'')+text,voiceId:VID[who]}))};

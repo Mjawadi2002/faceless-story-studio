@@ -32,3 +32,14 @@
 1. `node scripts/render.mjs <story> --stills <t> --aspect 9x16 --nocaps` shows the 3D scene alone.
 2. Same with `16x9`.
 3. If only one aspect is wrong, it is a camera key (`pp`/`pl`) problem, not the set.
+| `--check` reports `X 100% hidden by Y` | an actor walks between the camera and the subject | `references/05`, "When a shot is blocked": other side, higher camera, or cut earlier to a reaction shot |
+| `--check` reports a hit you meant (an over-the-shoulder shot, a soldier still under the ground, a quick foreground wipe) | the check sees geometry, not intent | look at the still it saved in `out/check/`; keep the shot and say why in the report |
+| `--check` reports `the caption covers X's eyes` | a close-up puts the face where the caption sits | add the `captions.place` entries the check prints (references/07), re-run the check, look at a still of each moved phrase, re-render those frames |
+| `--check` picks the wrong subject in a static shot | the subject of a shot without `follow` is the actor nearest the `l` point | aim `l` at the subject, or use a `follow` key |
+| `splice.mjs`: `has N frames, expected M` | the range render stopped early (closed, disk full) | render that range again |
+| `splice.mjs`: `is WxH, the episode is ...` | the range was rendered with another `--scale` | render it with the scale of the episode |
+| `splice.mjs`: `ranges overlap` | two renders of the same shot are in `out/` | delete the older range file |
+| ffmpeg `drawtext` cannot open a font on Windows | a `C:` path inside a filter string | the scripts copy the font into a temp folder and use a relative name; do the same in your own commands |
+| True peak above -1 dB after encoding | AAC adds about 0.5 dB | `deliver.mjs` fixes it (two-pass loudnorm + limiter) |
+| `selftest` fails at `doctor` | something required is missing | fix what doctor prints first, then run the self test again |
+

@@ -46,7 +46,10 @@ Turn it on with `"look": "cinematic"` in `story.json` (details in [`references/1
 - **Six caption styles** (`marker`, `pop`, `karaoke`, `clean`, `tale`, `quest`) burned into the picture, right-to-left text supported, plus `.srt`/`.vtt` files for YouTube.
 - **Music and sound effects** synthesised in Node (no samples, nothing to license) for quick drafts, or your own / ElevenLabs-generated music and effect files for cinematic pieces; ducked under the voice and normalised to -14 LUFS.
 - **The pixel-voxel cinematic look** (optional): four blocky sets (`spire`, `throne`, `showcase`, `stage`), pixel-skinned characters with faces and mouths that move while they talk, six animals, PBR materials, soft shadows, ambient occlusion, bloom on light sources, action effects (arrows, bolts, shockwaves, smoke), shot-by-shot light, slow-motion ramps and a frame-range re-render to fix one shot.
-- **A checked export**: `assemble.mjs` verifies size, codec, pixel format and duration with ffprobe.
+- **A shot check that sees blocked shots for you**: `render.mjs --check 0.5` poses the story every half second and finds an actor walking through the lens, a post or a hat filling the frame, a speaker hidden behind someone, a camera inside a character. It reports the time range and who blocks whom, and saves a still of each problem. It caught every blocked shot of *The Fifth Seat* episode 2 that was first found by eye.
+- **Fix one shot, not the episode**: `render.mjs --range` + `splice.mjs` re-render a single shot and put it back frame-exact; `framesheet.mjs` makes time-stamped contact sheets every 0.5 s for the eye check.
+- **A checked delivery**: `assemble.mjs` verifies size, codec, pixel format and duration with ffprobe; `deliver.mjs` measures loudness, true peak, clipping and silent gaps, fixes loudness only when needed, and makes a small phone copy; `thumbnail.mjs` builds a YouTube thumbnail and a Shorts/Reels cover with a feed-size preview.
+- **A self test**: `node scripts/selftest.mjs` proves a fresh copy works end to end on your machine (no API key needed).
 - **A guided workflow** in `SKILL.md` that Claude follows step by step, with approval gates: a story interview that keeps asking until Claude can read your story back to you, a look preview, a storyboard sheet before any full render, and any ElevenLabs spend, plus 12 reference guides.
 
 ![The seven sets](docs/sets.png)
@@ -59,6 +62,7 @@ Needs **Node 22+**, **ffmpeg** (with ffprobe) and **Chrome or Chromium**. About 
 git clone https://github.com/Mjawadi2002/faceless-story-studio.git
 cd faceless-story-studio
 node scripts/doctor.mjs        # tells you exactly what is missing
+node scripts/selftest.mjs      # optional, 3-6 min: renders, checks and deletes a few test files
 ```
 
 To make it a Claude Code skill, either copy the folder into `~/.claude/skills/faceless-story-studio` (or a project's `.claude/skills/`), or run the installer:
@@ -85,8 +89,11 @@ node scripts/new-story.mjs my-story --set coffee-shop
 node scripts/render.mjs   stories/my-story --aspect 9x16 --stills 1,8,15 --scale 0.5   # free preview frames
 node scripts/voice.mjs    stories/my-story --provider local                              # draft voice (Windows)
 node scripts/mix.mjs      stories/my-story
+node scripts/render.mjs   stories/my-story --aspect 9x16 --scale 0.5 --check 0.5       # blocked shots? fix before the full render
 node scripts/render.mjs   stories/my-story --aspect both
+node scripts/framesheet.mjs stories/my-story/out/my-story-9x16.silent.mp4               # look at a frame every 0.5 s
 node scripts/assemble.mjs stories/my-story                                               # out/my-story-9x16.mp4 + -16x9.mp4
+node scripts/deliver.mjs  stories/my-story --aspect both                                 # loudness check + phone copy in out/deliver/
 ```
 
 Three finished examples: [`examples/the-last-quest-s1e1`](examples/the-last-quest-s1e1) (a 60 s series episode with six voices, plus the series bible and season outline), [`examples/the-last-quest`](examples/the-last-quest) (20 s fantasy teaser) and [`examples/the-last-bean`](examples/the-last-bean) (slice of life). Each README says how its audio was made. Open a `story.json` to see how a story is written.
@@ -111,7 +118,7 @@ story.json ──► engine/world.html (three.js, headless Chrome) ──► fra
 | `SKILL.md` | the workflow Claude follows |
 | `references/` | stack, strategy, story craft, script format, engine, camera, voice, captions, export, YouTube, troubleshooting, `sources.md` |
 | `engine/` | the voxel world: `world.html`, `lib/`, `sets/`, vendored three.js |
-| `scripts/` | `render`, `storyboard`, `voice`, `captions`, `mix`, `sfx`, `assemble`, `doctor`, `new-story` |
+| `scripts/` | `render` (also `--check`, `--range`), `storyboard`, `voice`, `captions`, `mix`, `sfx`, `assemble`, `splice`, `framesheet`, `deliver`, `thumbnail`, `doctor`, `selftest`, `new-story` |
 | `templates/` | story interview, series bible, story template, brief, script checklist, shot plan, thumbnail and YouTube metadata sheets |
 | `assets/` | fonts (SIL OFL, licences included), palettes, caption presets |
 | `examples/` | `the-fifth-seat-s1e2` (69 s episode in the pixel-voxel look; story generator, captions, script), `the-last-quest-s1e1` (60 s episode, 6 ElevenLabs voices, series bible + outline), `the-last-quest` (20 s fantasy teaser), `the-last-bean` (slice of life, draft voice) |
