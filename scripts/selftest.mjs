@@ -62,13 +62,24 @@ if (!quick) for (const e of examples) {
 await step('shot check (Fifth Seat example)', () => {
   const src = join(root, 'examples/the-fifth-seat-s1e2/story.json');
   if (!existsSync(src)) return { ok: false, info: 'example missing' };
-  const d = story(join(tmp, 'check'), JSON.parse(readFileSync(src, 'utf8')));
-  /* the times where this episode used to be blocked (an actor through the lens, a soldier in front of the archer) */
-  const r = node('render.mjs', [d, '--aspect', '9x16', '--scale', '0.25', '--check', '--at', '7.5,9.0,17.3,22.5,30.0,35.5,35.8']);
+  const capF = join(root, 'examples/the-fifth-seat-s1e2/captions.json'), withCaps = (dir) => { if (existsSync(capF)) copyFileSync(capF, join(dir, 'captions.json')); return dir; };
+  const d = withCaps(story(join(tmp, 'check'), JSON.parse(readFileSync(src, 'utf8'))));
+  /* clean: the moments this episode used to be blocked (an actor through the lens, a soldier in front of the archer) and three
+     close-ups whose captions were moved off the eyes. Must hit: 22.5, where Brokk stomps past the low camera on purpose. */
+  const clean = [7.5, 9.0, 9.5, 17.3, 26.2, 30.0, 35.5, 35.8, 47.8], hit = 22.5;
+  const r = node('render.mjs', [d, '--aspect', '9x16', '--scale', '0.25', '--check', '--at', [...clean, hit].join(',')]);
   const j = existsSync(join(d, 'out', 'check-9x16.json')) ? JSON.parse(readFileSync(join(d, 'out', 'check-9x16.json'), 'utf8')) : null;
   if (!j) return { ok: false, info: (r.stderr || r.stdout).trim().split('\n').pop() };
-  const bad = j.samples.filter((s) => s.issues.length);
-  return { ok: j.samples.length === 7 && !bad.length && j.samples.every((s) => s.subject), info: bad.length ? bad.map((s) => `${s.t}: ${s.issues[0]}`).join('; ') : '7 known trouble spots are clean' };
+  const bad = j.samples.filter((s) => s.t !== hit && s.issues.length), h = j.samples.find((s) => s.t === hit);
+  const fired = !!(h && h.issues.some((i) => /hidden by brokk/.test(i)));
+  /* the caption test must fire too: the same story without its caption places has Vera's eyes under the caption at 9.5 s */
+  const st = JSON.parse(readFileSync(src, 'utf8')); delete st.captions.place;
+  const d2 = withCaps(story(join(tmp, 'check2'), st));
+  node('render.mjs', [d2, '--aspect', '9x16', '--scale', '0.25', '--check', '--at', '9.5']);
+  const j2 = existsSync(join(d2, 'out', 'check-9x16.json')) ? JSON.parse(readFileSync(join(d2, 'out', 'check-9x16.json'), 'utf8')) : null;
+  const capFired = !!(j2 && j2.samples[0].issues.some((i) => /caption covers vera's eyes/.test(i)) && j2.captionPlace && j2.captionPlace.length);
+  return { ok: j.samples.length === clean.length + 1 && !bad.length && j.samples.every((s) => s.subject) && fired && capFired,
+    info: bad.length ? bad.map((s) => `${s.t}: ${s.issues[0]}`).join('; ') : `${clean.length} trouble spots clean; the meant hit at ${hit} s ${fired ? 'found' : 'NOT found'}; caption over the eyes ${capFired ? 'found without the caption places' : 'NOT found'}` };
 });
 
 await step('splice (frame-exact)', () => {
